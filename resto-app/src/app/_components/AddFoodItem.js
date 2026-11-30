@@ -5,9 +5,16 @@ const AddFoodItems = () => {
   const [price, setPrice] = useState("");
   const [path, setPath] = useState("");
   const [description, setDescription] = useState("");
+  const [error, setError] = useState(false);
 
   const handleAddFoodItem = async () => {
     console.log(name, price, path, description);
+    if (!name || !path || !price || !description) {
+      setError(true);
+      return false;
+    } else {
+      setError(false);
+    }
     let resto_id;
     const restaurantData = JSON.parse(localStorage.getItem("restaurantUser"));
     if (restaurantData) {
@@ -26,6 +33,8 @@ const AddFoodItems = () => {
     response = await response.json();
     if (response.success) {
       alert("Food Item Added Successfully!!");
+    } else {
+      alert("Food Item Not Added!!");
     }
   };
 
@@ -40,6 +49,9 @@ const AddFoodItems = () => {
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
+        {error && !name && (
+          <span className="input-error">Please Enter Valid Food Name</span>
+        )}
       </div>
 
       <div className="input-wrapper">
@@ -55,6 +67,9 @@ const AddFoodItems = () => {
             min="0"
           />
         </div>
+        {error && !price && (
+          <span className="input-error">Please Enter Valid Food Price</span>
+        )}
       </div>
 
       <div className="input-wrapper">
@@ -65,6 +80,10 @@ const AddFoodItems = () => {
           value={path}
           onChange={(e) => setPath(e.target.value)}
         />
+
+        {error && !path && (
+          <span className="input-error">Please Enter Valid Food Path</span>
+        )}
       </div>
 
       <div className="input-wrapper">
@@ -84,6 +103,12 @@ const AddFoodItems = () => {
           rows={1}
           wrap="soft"
         />
+
+        {error && !description && (
+          <span className="input-error">
+            Please Enter Valid Food Description
+          </span>
+        )}
       </div>
 
       <div className="input-wrapper">
