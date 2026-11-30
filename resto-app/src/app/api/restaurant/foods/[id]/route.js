@@ -13,3 +13,14 @@ export async function GET(request, content) {
   }
   return NextResponse.json({ result, success });
 }
+
+export async function DELETE(request, content) {
+  const { id } = await content.params;
+  let success = false;
+  await mongoose.connect(connectionStr);
+  const result = await foodSchema.deleteOne({ _id: id });
+  if (result.deletedCount > 0) {
+    success = true;
+  }
+  return NextResponse.json({ result, success });
+}
