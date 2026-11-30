@@ -4,7 +4,7 @@ import mongoose from "mongoose";
 import { NextResponse } from "next/server";
 
 export async function GET(request, content) {
-  const id = content.params.id;
+  const { id } = await content.params;
   let success = false;
   await mongoose.connect(connectionStr);
   const result = await foodSchema.find({ resto_id: id });
