@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-const AddFoodItems = () => {
+const AddFoodItems = (props) => {
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [path, setPath] = useState("");
@@ -33,6 +33,7 @@ const AddFoodItems = () => {
     response = await response.json();
     if (response.success) {
       alert("Food Item Added Successfully!!");
+      props.setAddItem(false);
     } else {
       alert("Food Item Not Added!!");
     }
