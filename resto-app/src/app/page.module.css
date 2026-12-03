@@ -148,3 +148,27 @@ a.secondary {
   padding: 0.1em 0.4em;
   border-radius: 6px;
 }
+
+.customerPage {
+  --customer-gutter: clamp(16px, 4vw, 48px);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.customerContent {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: var(--customer-gutter);
+  flex: 1;
+  padding-block: clamp(24px, 4vw, 48px);
+}
+
+.customerContent h1 {
+  margin: 0;
+  color: #292321;
+  font-size: clamp(28px, 4vw, 40px);
+}
