@@ -13,29 +13,45 @@ const EditFoodItems = ({ params }) => {
   const router = useRouter();
 
   useEffect(() => {
-    const handleLoadFoodItem = async () => {
-      let response = await fetch("/api/restaurant/foods/edit/" + id);
-      response = await response.json();
-      if (response.success) {
-        setName(response.result.name);
-        setPrice(response.result.price);
-        setPath(response.result.img_path);
-        setDescription(response.result.description);
-      } else {
-        alert("Food Item not Loading...");
-      }
-    };
-
     handleLoadFoodItem();
   }, [id]);
 
+  const handleLoadFoodItem = async () => {
+    let response = await fetch("/api/restaurant/foods/edit/" + id);
+    response = await response.json();
+    if (response.success) {
+      setName(response.result.name);
+      setPrice(response.result.price);
+      setPath(response.result.img_path);
+      setDescription(response.result.description);
+    } else {
+      alert("Food Item not Loading...");
+    }
+  };
+
   const handleEditFoodItem = async () => {
-    console.log(name, price, path, description);
     if (!name || !path || !price || !description) {
       setError(true);
       return false;
     } else {
       setError(false);
+    }
+    console.log(name, price, path, description);
+
+    let response = await fetch("/api/restaurant/foods/edit/" + id, {
+      method: "PUT",
+      body: JSON.stringify({
+        name,
+        price,
+        img_path: path,
+        description,
+      }),
+    });
+    response = await response.json();
+    if (response.success) {
+      router.push("../dashboard");
+    } else {
+      alert("Food Item not Updated...");
     }
   };
 

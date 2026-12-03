@@ -28,7 +28,7 @@ const Dashboard = () => {
           onClick={() => setAddItem(false)}
         >
           <FiGrid aria-hidden="true" />
-          Dashboard
+          List of Foods
         </button>
       </div>
       {addItem ? <AddFoodItems setAddItem={setAddItem} /> : <FoodItemList />}
