@@ -1,15 +1,33 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { use, useState, useEffect } from "react";
 
-const EditFoodItems = (props) => {
+const EditFoodItems = ({ params }) => {
+  const { id } = use(params);
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [path, setPath] = useState("");
   const [description, setDescription] = useState("");
   const [error, setError] = useState(false);
   const router = useRouter();
+
+  useEffect(() => {
+    const handleLoadFoodItem = async () => {
+      let response = await fetch("/api/restaurant/foods/edit/" + id);
+      response = await response.json();
+      if (response.success) {
+        setName(response.result.name);
+        setPrice(response.result.price);
+        setPath(response.result.img_path);
+        setDescription(response.result.description);
+      } else {
+        alert("Food Item not Loading...");
+      }
+    };
+
+    handleLoadFoodItem();
+  }, [id]);
 
   const handleEditFoodItem = async () => {
     console.log(name, price, path, description);
@@ -36,7 +54,6 @@ const EditFoodItems = (props) => {
           <span className="input-error">Please Enter Valid Food Name</span>
         )}
       </div>
-
       <div className="input-wrapper">
         <div className="price-input">
           <span className="currency-label">Rs.</span>
@@ -54,7 +71,6 @@ const EditFoodItems = (props) => {
           <span className="input-error">Please Enter Valid Food Price</span>
         )}
       </div>
-
       <div className="input-wrapper">
         <input
           type="text"
@@ -68,7 +84,6 @@ const EditFoodItems = (props) => {
           <span className="input-error">Please Enter Valid Food Path</span>
         )}
       </div>
-
       <div className="input-wrapper">
         <textarea
           placeholder="Enter Description"
@@ -93,18 +108,17 @@ const EditFoodItems = (props) => {
           </span>
         )}
       </div>
-
       <div className="input-wrapper">
         <button className="button" onClick={handleEditFoodItem}>
           Update Food Item
         </button>
       </div>
-
       <div className="input-wrapper">
         <button className="button" onClick={() => router.push("../dashboard")}>
           Back to Food Item List
         </button>
       </div>
+      ``
     </div>
   );
 };
