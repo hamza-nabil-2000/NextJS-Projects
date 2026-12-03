@@ -1,3 +1,7 @@
+*:focus {
+  outline: none
+}
+
 :root {
   --form-control-width: 210px;
   --primary-color: #e53935;
@@ -456,4 +460,38 @@ table img {
 .restaurant-auth-switch:focus-visible {
   outline: 2px solid #551a8b;
   outline-offset: 2px;
+}
+
+.main-page-banner {
+  background-image: url('https://a.storyblok.com/f/88809/1150x450/30a9c4f9a6/igevia_header_fastfood01_450.jpg');
+  height: 230px;
+  text-align: center;
+  padding: 30px;
+  background-color: rgba(0, 0, 0, 0.7);
+  background-blend-mode: multiply;
+  color: #fff;
+}
+
+.input-wrapper {
+  background-color: #fff;
+  padding: 5px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  width: 60%;
+  margin: auto;
+}
+
+.select-input {
+  height: 40px;
+  border: none;
+  width: 30%;
+  padding-left: 15px;
+}
+
+.search-input {
+  height: 40px;
+  border: none;
+  width: 65%;
+  border-left: 1px solid #ccc;
+  padding-left: 15px;
 }
