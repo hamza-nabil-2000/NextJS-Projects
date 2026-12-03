@@ -258,8 +258,87 @@ td {
   padding: 10px;
 }
 
-table td button {
-  margin: 5px;
+.food-items,
+.dashboard-actions {
+  padding-inline: clamp(16px, 3vw, 32px);
+}
+
+.dashboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-block-start: 16px;
+}
+
+.food-items {
+  overflow-x: auto;
+}
+
+.food-item-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.food-item-actions button,
+.dashboard-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.food-item-actions button:focus-visible,
+.dashboard-actions button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.dashboard-actions button {
+  min-height: 40px;
+}
+
+.dashboard-actions button[aria-pressed="true"] {
+  color: #fff;
+  border-color: #334155;
+  background: #334155;
+}
+
+.dashboard-actions button[aria-pressed="true"]:hover {
+  border-color: #1e293b;
+  background: #1e293b;
+}
+
+.dashboard-actions button:focus-visible {
+  outline-color: #334155;
+}
+
+.dashboard-actions button,
+.food-item-actions .food-item-edit {
+  color: #334155;
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+
+.dashboard-actions button:hover,
+.food-item-actions .food-item-edit:hover {
+  background: #e2e8f0;
+}
+
+.food-item-actions .food-item-delete {
+  color: #b91c1c;
+  border-color: #fecaca;
+  background: #fff1f2;
+}
+
+.food-item-actions .food-item-delete:hover {
+  background: #ffe4e6;
 }
 
 table img {

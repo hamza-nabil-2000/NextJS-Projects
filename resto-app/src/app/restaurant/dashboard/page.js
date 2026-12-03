@@ -4,6 +4,7 @@ import RestaurantHeader from "@/app/_components/RestaurantHeader";
 import "./../style.css";
 import AddFoodItems from "@/app/_components/AddFoodItem";
 import { useState } from "react";
+import { FiGrid, FiPlus } from "react-icons/fi";
 import FoodItemList from "@/app/_components/FoodItemList";
 
 const Dashboard = () => {
@@ -12,8 +13,24 @@ const Dashboard = () => {
   return (
     <div>
       <RestaurantHeader />
-      <button onClick={() => setAddItem(true)}>Add Food</button>
-      <button onClick={() => setAddItem(false)}>Dashboard</button>
+      <div className="dashboard-actions" role="group" aria-label="Restaurant views">
+        <button
+          type="button"
+          aria-pressed={addItem}
+          onClick={() => setAddItem(true)}
+        >
+          <FiPlus aria-hidden="true" />
+          Add Food
+        </button>
+        <button
+          type="button"
+          aria-pressed={!addItem}
+          onClick={() => setAddItem(false)}
+        >
+          <FiGrid aria-hidden="true" />
+          Dashboard
+        </button>
+      </div>
       {addItem ? <AddFoodItems setAddItem={setAddItem} /> : <FoodItemList />}
     </div>
   );

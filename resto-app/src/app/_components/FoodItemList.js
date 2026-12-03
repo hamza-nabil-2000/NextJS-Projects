@@ -1,8 +1,11 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { FiEdit2, FiTrash2 } from "react-icons/fi";
 
 const FoodItemList = () => {
   const [foodItems, setFoodItems] = useState([]);
+  const router = useRouter();
   useEffect(() => {
     loadFoodItems();
   }, []);
@@ -32,7 +35,7 @@ const FoodItemList = () => {
   };
 
   return (
-    <div>
+    <div className="food-items">
       <h1>Food Items</h1>
       <table>
         <thead>
@@ -57,10 +60,24 @@ const FoodItemList = () => {
                   <img src={item.img_path} alt="" />
                 </td>
                 <td>
-                  <button onClick={() => deleteFoodItem(item._id)}>
-                    Delete
-                  </button>
-                  <button>Edit</button>
+                  <div className="food-item-actions">
+                    <button
+                      onClick={() => router.push("dashboard/" + item._id)}
+                      type="button"
+                      className="food-item-edit"
+                    >
+                      <FiEdit2 aria-hidden="true" />
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      className="food-item-delete"
+                      onClick={() => deleteFoodItem(item._id)}
+                    >
+                      <FiTrash2 aria-hidden="true" />
+                      Delete
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}
