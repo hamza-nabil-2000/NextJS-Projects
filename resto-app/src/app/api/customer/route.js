@@ -14,7 +14,6 @@ export async function GET(request) {
     let name = queryParams.get("restaurant");
     filter = { name: { $regex: new RegExp(name, "i") } };
   }
-
   await mongoose.connect(connectionStr);
   let result = await restaurantSchema.find(filter);
   return NextResponse.json({ success: true, result });
