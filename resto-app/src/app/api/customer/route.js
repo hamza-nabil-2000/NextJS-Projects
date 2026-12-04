@@ -3,17 +3,19 @@ import { restaurantSchema } from "@/app/lib/restaurantsModel";
 import mongoose from "mongoose";
 import { NextResponse } from "next/server";
 
+function literalSearch(value) {
+  return new RegExp(value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+}
+
 export async function GET(request) {
-  let queryParams = request.nextUrl.searchParams;
-  console.log(queryParams.get("location"));
-  let filter = {};
-  if (queryParams.get("location")) {
-    let city = queryParams.get("location");
-    filter = { city: { $regex: new RegExp(city, "i") } };
-  } else if (queryParams.get("restaurant")) {
-    let name = queryParams.get("restaurant");
-    filter = { name: { $regex: new RegExp(name, "i") } };
-  }
+  const { searchParams } = request.nextUrl;
+  const city = searchParams.get("location")?.trim();
+  const name = searchParams.get("restaurant")?.trim();
+  const filter = {};
+
+  if (city) filter.city = { $regex: literalSearch(city) };
+  if (name) filter.name = { $regex: literalSearch(name) };
+
   await mongoose.connect(connectionStr);
   let result = await restaurantSchema.find(filter);
   return NextResponse.json({ success: true, result });

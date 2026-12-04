@@ -11,20 +11,22 @@ import {
   LuMapPin,
   LuPhone,
   LuSearch,
+  LuSearchX,
   LuUtensils,
 } from "react-icons/lu";
 
 export default function Home() {
   const [locations, setLocations] = useState([]);
   const [restaurants, setRestaurants] = useState([]);
+  const [resultsStatus, setResultsStatus] = useState("loading");
   const [selectedLocation, setSelectedLocation] = useState("");
+  const [restaurantSearch, setRestaurantSearch] = useState("");
   const [cityPickerOpen, setCityPickerOpen] = useState(false);
   const cityTrigger = useRef(null);
   const cityPicker = useRef(null);
 
   useEffect(() => {
     loadLocations();
-    loadRestaurants();
   }, []);
 
   const loadLocations = async () => {
@@ -35,13 +37,36 @@ export default function Home() {
     }
   };
 
-  const loadRestaurants = async (location) => {
-    let response = await fetch("/api/customer");
-    response = await response.json();
-    if (response.success) {
-      setRestaurants(response.result);
-    }
-  };
+  useEffect(() => {
+    const controller = new AbortController();
+    const query = new URLSearchParams();
+    if (selectedLocation) query.set("location", selectedLocation);
+    const name = restaurantSearch.trim();
+    if (name) query.set("restaurant", name);
+    const search = query.toString();
+    const url = search ? `/api/customer?${search}` : "/api/customer";
+
+    const loadRestaurants = async () => {
+      setResultsStatus("loading");
+
+      try {
+        const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok) throw new Error("Restaurant request failed");
+
+        const data = await response.json();
+        if (!data.success) throw new Error("Restaurant request failed");
+        if (controller.signal.aborted) return;
+
+        setRestaurants(data.result);
+        setResultsStatus("ready");
+      } catch {
+        if (!controller.signal.aborted) setResultsStatus("error");
+      }
+    };
+
+    loadRestaurants();
+    return () => controller.abort();
+  }, [selectedLocation, restaurantSearch]);
 
   useEffect(() => {
     if (!cityPickerOpen) return;
@@ -53,7 +78,8 @@ export default function Home() {
     };
 
     document.addEventListener("pointerdown", handleOutsidePointer);
-    return () => document.removeEventListener("pointerdown", handleOutsidePointer);
+    return () =>
+      document.removeEventListener("pointerdown", handleOutsidePointer);
   }, [cityPickerOpen]);
 
   const closeCityPicker = () => {
@@ -96,17 +122,28 @@ export default function Home() {
                     ref={cityTrigger}
                     type="button"
                     className={`${styles.heroField} ${styles.cityTrigger}`}
-                    aria-label={selectedLocation ? `City: ${selectedLocation}` : "Select a city"}
+                    aria-label={
+                      selectedLocation
+                        ? `City: ${selectedLocation}`
+                        : "Select a city"
+                    }
                     aria-expanded={cityPickerOpen}
                     aria-controls="city-options"
                     onClick={() => setCityPickerOpen(!cityPickerOpen)}
                   >
                     <LuMapPin aria-hidden="true" />
                     <span>{selectedLocation || "Select a city"}</span>
-                    <LuChevronDown className={styles.heroChevron} aria-hidden="true" />
+                    <LuChevronDown
+                      className={styles.heroChevron}
+                      aria-hidden="true"
+                    />
                   </button>
 
-                  <ul id="city-options" className={styles.cityOptions} hidden={!cityPickerOpen}>
+                  <ul
+                    id="city-options"
+                    className={styles.cityOptions}
+                    hidden={!cityPickerOpen}
+                  >
                     {["", ...locations].map((city) => (
                       <li key={city}>
                         <button
@@ -118,7 +155,9 @@ export default function Home() {
                           }}
                         >
                           <span>{city || "All cities"}</span>
-                          {city === selectedLocation && <LuCheck aria-hidden="true" />}
+                          {city === selectedLocation && (
+                            <LuCheck aria-hidden="true" />
+                          )}
                         </button>
                       </li>
                     ))}
@@ -129,8 +168,10 @@ export default function Home() {
                   <LuSearch aria-hidden="true" />
                   <input
                     type="search"
-                    aria-label="Search dishes or restaurants"
-                    placeholder="Search dishes or restaurants"
+                    value={restaurantSearch}
+                    onChange={(event) => setRestaurantSearch(event.target.value)}
+                    aria-label="Search restaurants"
+                    placeholder="Search restaurants"
                   />
                 </label>
               </div>
@@ -138,12 +179,35 @@ export default function Home() {
           </div>
         </section>
 
-        {restaurants.length > 0 && (
-          <section
-            className={styles.restaurantSection}
-            aria-labelledby="restaurants-heading"
-          >
-            <div className={styles.restaurantDirectory}>
+        <section className={styles.restaurantSection} aria-label="Restaurants">
+          <div className={styles.restaurantDirectory}>
+            {resultsStatus === "loading" && (
+              <p role="status">Loading restaurants…</p>
+            )}
+            {resultsStatus === "error" && (
+              <p role="status">
+                Couldn’t load restaurants. Try refreshing the page.
+              </p>
+            )}
+            {resultsStatus === "ready" && restaurants.length === 0 && (
+              <div className={styles.restaurantEmpty} role="status">
+                <div className={styles.restaurantEmptyIcon}>
+                  <LuSearchX aria-hidden="true" />
+                </div>
+                <h2>
+                  No restaurants found
+                  {selectedLocation ? ` in ${selectedLocation}` : ""}
+                </h2>
+                {restaurantSearch.trim() || selectedLocation ? (
+                  <p>
+                    {restaurantSearch.trim()
+                      ? "Try a different restaurant name or clear your search."
+                      : "Try another city or select All cities."}
+                  </p>
+                ) : null}
+              </div>
+            )}
+            {resultsStatus === "ready" && restaurants.length > 0 && (
               <ul className={styles.restaurantGrid}>
                 {restaurants.map((item) => (
                   <li key={item._id} className={styles.restaurantCard}>
@@ -177,9 +241,9 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
-            </div>
-          </section>
-        )}
+            )}
+          </div>
+        </section>
       </main>
       <Footer />
     </div>

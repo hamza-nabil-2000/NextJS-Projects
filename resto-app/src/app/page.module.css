@@ -209,6 +209,47 @@ a.secondary {
   font-weight: 600;
 }
 
+.restaurantEmpty {
+  max-width: 560px;
+  box-sizing: border-box;
+  margin-inline: auto;
+  padding: clamp(28px, 6vw, 52px) clamp(16px, 4vw, 32px);
+  border: 1px solid #ecdfd6;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(65 38 23 / 6%);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.restaurantEmptyIcon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 16px;
+  border-radius: 16px;
+  background: #fce9df;
+  color: #9f4228;
+  font-size: 25px;
+}
+
+.restaurantEmpty h2 {
+  margin: 0;
+  font-size: clamp(21px, 3vw, 28px);
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.restaurantEmpty p {
+  margin: 10px 0 0;
+  color: #665852;
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
 .restaurantGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
