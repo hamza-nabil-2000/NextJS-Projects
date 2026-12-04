@@ -484,14 +484,33 @@ table img {
 .select-input {
   height: 40px;
   border: none;
-  width: 30%;
+  width: 25%;
   padding-left: 15px;
 }
 
 .search-input {
   height: 40px;
   border: none;
-  width: 65%;
+  width: 45%;
   border-left: 1px solid #ccc;
   padding-left: 15px;
+}
+
+.location-list {
+  list-style-type: none;
+  color: #000;
+  text-align: left;
+  position: absolute;
+  background-color: #fff;
+  padding: 0;
+  margin: 0;
+  margin-left: -5px;
+  border: 1px solid #ccc;
+}
+
+.location-list li {
+  width: 180px;
+  padding: 5px;
+  border-bottom: 1px solid #ccc;
+  cursor: pointer;
 }

@@ -3,7 +3,6 @@
 import { useState } from "react";
 
 import RestaurantHeader from "../_components/RestaurantHeader";
-import "./style.css";
 import RestaurantLogin from "../_components/RestaurantLogin";
 import RestaurantSignUp from "../_components/RestaurantSignUp";
 import Footer from "../_components/Footer";
@@ -14,7 +13,9 @@ const Restaurant = () => {
     <div className="restaurant-page">
       <div className="container">
         <RestaurantHeader />
-        <h1 className="restaurant-auth-title">Restaurant Login &amp; Sign Up</h1>
+        <h1 className="restaurant-auth-title">
+          Restaurant Login &amp; Sign Up
+        </h1>
         {login ? <RestaurantLogin /> : <RestaurantSignUp />}
 
         <button

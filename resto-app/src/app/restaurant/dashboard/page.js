@@ -1,7 +1,6 @@
 "use client";
 
 import RestaurantHeader from "@/app/_components/RestaurantHeader";
-import "./../style.css";
 import AddFoodItems from "@/app/_components/AddFoodItem";
 import { useState } from "react";
 import { FiGrid, FiPlus } from "react-icons/fi";
@@ -13,7 +12,11 @@ const Dashboard = () => {
   return (
     <div>
       <RestaurantHeader />
-      <div className="dashboard-actions" role="group" aria-label="Restaurant views">
+      <div
+        className="dashboard-actions"
+        role="group"
+        aria-label="Restaurant views"
+      >
         <button
           type="button"
           aria-pressed={addItem}
