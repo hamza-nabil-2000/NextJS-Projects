@@ -14,6 +14,7 @@ import {
   LuSearchX,
   LuUtensils,
 } from "react-icons/lu";
+import { useRouter } from "next/navigation";
 
 export default function Home() {
   const [locations, setLocations] = useState([]);
@@ -24,6 +25,7 @@ export default function Home() {
   const [cityPickerOpen, setCityPickerOpen] = useState(false);
   const cityTrigger = useRef(null);
   const cityPicker = useRef(null);
+  const router = useRouter();
 
   useEffect(() => {
     loadLocations();
@@ -169,7 +171,9 @@ export default function Home() {
                   <input
                     type="search"
                     value={restaurantSearch}
-                    onChange={(event) => setRestaurantSearch(event.target.value)}
+                    onChange={(event) =>
+                      setRestaurantSearch(event.target.value)
+                    }
                     aria-label="Search restaurants"
                     placeholder="Search restaurants"
                   />
@@ -216,7 +220,15 @@ export default function Home() {
                         <LuUtensils aria-hidden="true" />
                       </span>
                       <div>
-                        <h3>{item.name}</h3>
+                        <h3>
+                          <button
+                            type="button"
+                            className={styles.restaurantDetails}
+                            onClick={() => router.push(`/explore/${encodeURIComponent(item.name)}`)}
+                          >
+                            {item.name}
+                          </button>
+                        </h3>
                         <p className={styles.restaurantAddress}>
                           <LuMapPin aria-hidden="true" />
                           <span>

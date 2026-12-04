@@ -461,3 +461,17 @@ table img {
   outline: 2px solid #551a8b;
   outline-offset: 2px;
 }
+
+.restaurant-page-banner {
+  background-image: url('https://a.storyblok.com/f/88809/1150x450/30a9c4f9a6/igevia_header_fastfood01_450.jpg');
+  height: 230px;
+  text-align: center;
+  padding: 30px;
+  background-color: rgba(0, 0, 0, 0.7);
+  background-blend-mode: multiply;
+  color: #fff;
+}
+
+.restaurant-page-banner h1 {
+  font-size: 65px;
+}
