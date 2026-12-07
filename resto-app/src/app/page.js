@@ -1,6 +1,5 @@
 "use client";
 
-import styles from "./page.module.css";
 import CustomerHeader from "./_components/CustomerHeader";
 import Footer from "./_components/Footer";
 import { useEffect, useRef, useState } from "react";
@@ -90,12 +89,12 @@ export default function Home() {
   };
 
   return (
-    <div className={styles.customerPage}>
+    <div className="home-customer-page">
       <CustomerHeader />
       <main>
-        <section className={styles.hero} aria-labelledby="home-heading">
-          <div className={styles.heroInner}>
-            <div className={styles.heroContent}>
+        <section className="home-hero" aria-labelledby="home-heading">
+          <div className="home-hero-inner">
+            <div className="home-hero-content">
               <h1 id="home-heading">
                 Find Your Next <em>Favorite Meal</em>
               </h1>
@@ -104,10 +103,10 @@ export default function Home() {
                 city.
               </p>
 
-              <div className={styles.heroControls}>
+              <div className="home-hero-controls">
                 <div
                   ref={cityPicker}
-                  className={styles.cityPicker}
+                  className="home-city-picker"
                   onBlur={(event) => {
                     if (!event.currentTarget.contains(event.relatedTarget)) {
                       setCityPickerOpen(false);
@@ -123,7 +122,7 @@ export default function Home() {
                   <button
                     ref={cityTrigger}
                     type="button"
-                    className={`${styles.heroField} ${styles.cityTrigger}`}
+                    className="home-hero-field home-city-trigger"
                     aria-label={
                       selectedLocation
                         ? `City: ${selectedLocation}`
@@ -136,14 +135,14 @@ export default function Home() {
                     <LuMapPin aria-hidden="true" />
                     <span>{selectedLocation || "Select a city"}</span>
                     <LuChevronDown
-                      className={styles.heroChevron}
+                      className="home-hero-chevron"
                       aria-hidden="true"
                     />
                   </button>
 
                   <ul
                     id="city-options"
-                    className={styles.cityOptions}
+                    className="home-city-options"
                     hidden={!cityPickerOpen}
                   >
                     {["", ...locations].map((city) => (
@@ -166,7 +165,7 @@ export default function Home() {
                   </ul>
                 </div>
 
-                <label className={styles.heroField}>
+                <label className="home-hero-field">
                   <LuSearch aria-hidden="true" />
                   <input
                     type="search"
@@ -183,30 +182,30 @@ export default function Home() {
           </div>
         </section>
 
-        <section className={styles.restaurantSection} aria-label="Restaurants">
-          <div className={styles.restaurantDirectory}>
+        <section className="home-restaurant-section" aria-label="Restaurants">
+          <div className="home-restaurant-directory">
             {resultsStatus === "loading" && (
               <>
-                <p className={styles.restaurantLoadingStatus} role="status">
+                <p className="home-restaurant-loading-status" role="status">
                   <LuUtensils aria-hidden="true" />
                   Loading restaurants…
                 </p>
-                <div className={styles.restaurantGrid} aria-hidden="true">
+                <div className="home-restaurant-grid" aria-hidden="true">
                   {[1, 2].map((card) => (
                     <div
                       key={card}
-                      className={`${styles.restaurantCard} ${styles.restaurantSkeleton}`}
+                      className="home-restaurant-card home-restaurant-skeleton"
                     >
-                      <div className={styles.restaurantCardHeader}>
-                        <span className={styles.restaurantIcon} />
-                        <div className={styles.restaurantSkeletonHeading}>
-                          <span className={styles.restaurantSkeletonLine} />
-                          <span className={styles.restaurantSkeletonLine} />
+                      <div className="home-restaurant-card-header">
+                        <span className="home-restaurant-icon" />
+                        <div className="home-restaurant-skeleton-heading">
+                          <span className="home-restaurant-skeleton-line" />
+                          <span className="home-restaurant-skeleton-line" />
                         </div>
                       </div>
-                      <div className={styles.restaurantContacts}>
-                        <span className={styles.restaurantSkeletonLine} />
-                        <span className={styles.restaurantSkeletonLine} />
+                      <div className="home-restaurant-contacts">
+                        <span className="home-restaurant-skeleton-line" />
+                        <span className="home-restaurant-skeleton-line" />
                       </div>
                     </div>
                   ))}
@@ -219,8 +218,8 @@ export default function Home() {
               </p>
             )}
             {resultsStatus === "ready" && restaurants.length === 0 && (
-              <div className={styles.restaurantEmpty} role="status">
-                <div className={styles.restaurantEmptyIcon}>
+              <div className="home-restaurant-empty" role="status">
+                <div className="home-restaurant-empty-icon">
                   <LuSearchX aria-hidden="true" />
                 </div>
                 <h2>
@@ -237,18 +236,18 @@ export default function Home() {
               </div>
             )}
             {resultsStatus === "ready" && restaurants.length > 0 && (
-              <ul className={styles.restaurantGrid}>
+              <ul className="home-restaurant-grid">
                 {restaurants.map((item) => (
-                  <li key={item._id} className={styles.restaurantCard}>
-                    <div className={styles.restaurantCardHeader}>
-                      <span className={styles.restaurantIcon}>
+                  <li key={item._id} className="home-restaurant-card">
+                    <div className="home-restaurant-card-header">
+                      <span className="home-restaurant-icon">
                         <LuUtensils aria-hidden="true" />
                       </span>
                       <div>
                         <h3>
                           <button
                             type="button"
-                            className={styles.restaurantDetails}
+                            className="home-restaurant-details"
                             onClick={() =>
                               router.push(
                                 `/explore/${encodeURIComponent(item.name)}/${encodeURIComponent(item._id)}`,
@@ -258,7 +257,7 @@ export default function Home() {
                             {item.name}
                           </button>
                         </h3>
-                        <p className={styles.restaurantAddress}>
+                        <p className="home-restaurant-address">
                           <LuMapPin aria-hidden="true" />
                           <span>
                             {[item.address, item.city]
@@ -269,7 +268,7 @@ export default function Home() {
                       </div>
                     </div>
 
-                    <div className={styles.restaurantContacts}>
+                    <div className="home-restaurant-contacts">
                       <a href={`tel:${item.contact}`}>
                         <LuPhone aria-hidden="true" />
                         <span>{item.contact}</span>
