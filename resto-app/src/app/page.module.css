@@ -284,6 +284,66 @@ a.secondary {
   border-color: #b76547;
 }
 
+.restaurantLoadingStatus {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  margin: 0 0 16px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  background: #fce9df;
+  color: #76432d;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.restaurantSkeleton {
+  cursor: default;
+}
+
+.restaurantSkeletonHeading {
+  display: grid;
+  align-content: center;
+  gap: 7px;
+  flex: 1;
+  min-height: 44px;
+}
+
+.restaurantSkeletonLine {
+  display: block;
+  width: min(62%, 184px);
+  height: 12px;
+  border-radius: 999px;
+  background: #f3e7df;
+}
+
+.restaurantSkeletonHeading .restaurantSkeletonLine:first-child {
+  width: min(75%, 224px);
+  height: 16px;
+}
+
+.restaurantSkeleton .restaurantContacts .restaurantSkeletonLine {
+  margin-block: 4px;
+}
+
+.restaurantSkeleton .restaurantContacts .restaurantSkeletonLine:first-child {
+  width: min(43%, 128px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .restaurantSkeleton .restaurantIcon,
+  .restaurantSkeletonLine {
+    animation: restaurantSkeletonPulse 1.5s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes restaurantSkeletonPulse {
+  to {
+    opacity: 0.5;
+  }
+}
+
 .restaurantCardHeader {
   display: flex;
   align-items: flex-start;

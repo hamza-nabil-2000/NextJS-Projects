@@ -186,7 +186,32 @@ export default function Home() {
         <section className={styles.restaurantSection} aria-label="Restaurants">
           <div className={styles.restaurantDirectory}>
             {resultsStatus === "loading" && (
-              <p role="status">Loading restaurants…</p>
+              <>
+                <p className={styles.restaurantLoadingStatus} role="status">
+                  <LuUtensils aria-hidden="true" />
+                  Loading restaurants…
+                </p>
+                <div className={styles.restaurantGrid} aria-hidden="true">
+                  {[1, 2].map((card) => (
+                    <div
+                      key={card}
+                      className={`${styles.restaurantCard} ${styles.restaurantSkeleton}`}
+                    >
+                      <div className={styles.restaurantCardHeader}>
+                        <span className={styles.restaurantIcon} />
+                        <div className={styles.restaurantSkeletonHeading}>
+                          <span className={styles.restaurantSkeletonLine} />
+                          <span className={styles.restaurantSkeletonLine} />
+                        </div>
+                      </div>
+                      <div className={styles.restaurantContacts}>
+                        <span className={styles.restaurantSkeletonLine} />
+                        <span className={styles.restaurantSkeletonLine} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
             )}
             {resultsStatus === "error" && (
               <p role="status">
