@@ -4,11 +4,13 @@ const CustomerHeader = () => {
   return (
     <header className="header-wrapper">
       <div className="logo">
-        <img
-          style={{ width: 100 }}
-          src="/header.png"
-          alt="Food Delivery Logo"
-        />
+        <Link href="/" aria-label="Home">
+          <img
+            style={{ width: 100 }}
+            src="/header.png"
+            alt="Food Delivery Logo"
+          />
+        </Link>
       </div>
       <ul>
         <li>

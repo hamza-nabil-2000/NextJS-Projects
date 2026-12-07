@@ -249,7 +249,11 @@ export default function Home() {
                           <button
                             type="button"
                             className={styles.restaurantDetails}
-                            onClick={() => router.push(`/explore/${encodeURIComponent(item.name)}`)}
+                            onClick={() =>
+                              router.push(
+                                `/explore/${encodeURIComponent(item.name)}/${encodeURIComponent(item._id)}`,
+                              )
+                            }
                           >
                             {item.name}
                           </button>
