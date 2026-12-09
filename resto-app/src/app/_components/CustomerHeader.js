@@ -12,7 +12,7 @@ function readCart() {
   }
 }
 
-const CustomerHeader = ({ cartData, onCartChange }) => {
+const CustomerHeader = ({ cartData, removeCartData, onCartChange }) => {
   const [cartNumber, setCartNumber] = useState(0);
   const lastCartData = useRef(null);
 
@@ -33,6 +33,22 @@ const CustomerHeader = ({ cartData, onCartChange }) => {
     setCartNumber(cart.length);
     onCartChange?.(cart);
   }, [cartData, onCartChange]);
+
+  useEffect(() => {
+    if (!removeCartData) return;
+
+    const cart = readCart();
+    const remainingItems = cart.filter((item) => item?._id !== removeCartData);
+
+    if (remainingItems.length === 0) {
+      window.localStorage.removeItem("cart");
+    } else if (remainingItems.length !== cart.length) {
+      window.localStorage.setItem("cart", JSON.stringify(remainingItems));
+    }
+
+    setCartNumber(remainingItems.length);
+    onCartChange?.(remainingItems);
+  }, [removeCartData, onCartChange]);
 
   return (
     <header className="header-wrapper">

@@ -2,6 +2,7 @@
 
 import CustomerHeader from "./_components/CustomerHeader";
 import Footer from "./_components/Footer";
+import ResultsPagination from "./_components/ResultsPagination";
 import { useEffect, useRef, useState } from "react";
 import {
   LuCheck,
@@ -15,9 +16,12 @@ import {
 } from "react-icons/lu";
 import { useRouter } from "next/navigation";
 
+const restaurantsPerPage = 8;
+
 export default function Home() {
   const [locations, setLocations] = useState([]);
   const [restaurants, setRestaurants] = useState([]);
+  const [page, setPage] = useState(1);
   const [resultsStatus, setResultsStatus] = useState("loading");
   const [selectedLocation, setSelectedLocation] = useState("");
   const [restaurantSearch, setRestaurantSearch] = useState("");
@@ -25,6 +29,12 @@ export default function Home() {
   const cityTrigger = useRef(null);
   const cityPicker = useRef(null);
   const router = useRouter();
+  const totalPages = Math.ceil(restaurants.length / restaurantsPerPage);
+  const firstRestaurant = (page - 1) * restaurantsPerPage;
+  const visibleRestaurants = restaurants.slice(
+    firstRestaurant,
+    firstRestaurant + restaurantsPerPage,
+  );
 
   useEffect(() => {
     loadLocations();
@@ -152,6 +162,7 @@ export default function Home() {
                           aria-pressed={city === selectedLocation}
                           onClick={() => {
                             setSelectedLocation(city);
+                            setPage(1);
                             closeCityPicker();
                           }}
                         >
@@ -170,9 +181,10 @@ export default function Home() {
                   <input
                     type="search"
                     value={restaurantSearch}
-                    onChange={(event) =>
-                      setRestaurantSearch(event.target.value)
-                    }
+                    onChange={(event) => {
+                      setRestaurantSearch(event.target.value);
+                      setPage(1);
+                    }}
                     aria-label="Search restaurants"
                     placeholder="Search restaurants"
                   />
@@ -237,7 +249,7 @@ export default function Home() {
             )}
             {resultsStatus === "ready" && restaurants.length > 0 && (
               <ul className="home-restaurant-grid">
-                {restaurants.map((item) => (
+                {visibleRestaurants.map((item) => (
                   <li key={item._id} className="home-restaurant-card">
                     <div className="home-restaurant-card-header">
                       <span className="home-restaurant-icon">
@@ -281,6 +293,18 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
+            )}
+            {resultsStatus === "ready" && (
+              <ResultsPagination
+                page={page}
+                totalPages={totalPages}
+                firstResult={firstRestaurant + 1}
+                lastResult={firstRestaurant + visibleRestaurants.length}
+                resultCount={restaurants.length}
+                resultLabel="restaurants"
+                label="Restaurant pagination"
+                onPageChange={setPage}
+              />
             )}
           </div>
         </section>

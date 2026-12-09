@@ -2,9 +2,11 @@
 
 import CustomerHeader from "@/app/_components/CustomerHeader";
 import Footer from "@/app/_components/Footer";
+import ResultsPagination from "@/app/_components/ResultsPagination";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
+  LuCheck,
   LuMail,
   LuMapPin,
   LuPhone,
@@ -13,7 +15,7 @@ import {
   LuUtensils,
 } from "react-icons/lu";
 
-const itemsPerPage = 9;
+const itemsPerPage = 4;
 
 async function fetchMenu(id, signal) {
   try {
@@ -43,6 +45,20 @@ const Page = () => {
   const [cartData, setCartData] = useState();
   const [cartStorage, setCartStorage] = useState([]);
   const cartIds = cartStorage.map((item) => item?._id);
+  const [removeCartData, setRemoveCartData] = useState();
+  const [cartFeedback, setCartFeedback] = useState(null);
+  const confirmedFeedback =
+    cartFeedback?.restaurantId === id &&
+    cartIds.includes(cartFeedback?.itemId) === cartFeedback?.added
+      ? cartFeedback
+      : null;
+
+  useEffect(() => {
+    if (!cartFeedback) return;
+
+    const timeout = window.setTimeout(() => setCartFeedback(null), 3200);
+    return () => window.clearTimeout(timeout);
+  }, [cartFeedback]);
 
   useEffect(() => {
     return loadRestaurantDetails();
@@ -66,13 +82,41 @@ const Page = () => {
     return () => controller.abort();
   };
 
-  const addToCart = (item) => {
-    setCartData({ ...item });
+  const toggleCartItem = (item, isInCart, button) => {
+    if (isInCart) {
+      setRemoveCartData(item._id);
+    } else {
+      setCartData({ ...item });
+      setRemoveCartData(undefined);
+    }
+
+    setCartFeedback({
+      restaurantId: id,
+      itemId: item._id,
+      itemName: item.name,
+      added: !isInCart,
+    });
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ringColor = isInCart ? "rgb(180 35 24 / 32%)" : "rgb(21 128 61 / 32%)";
+    button.animate(
+      [
+        { scale: "0.97", boxShadow: `0 0 0 0 ${ringColor}` },
+        { scale: "1.02", boxShadow: `0 0 0 5px ${ringColor}`, offset: 0.55 },
+        { scale: "1", boxShadow: "0 0 0 10px transparent" },
+      ],
+      { duration: 300, easing: "ease-out" },
+    );
   };
 
   return (
     <>
-      <CustomerHeader cartData={cartData} onCartChange={setCartStorage} />
+      <CustomerHeader
+        cartData={cartData}
+        onCartChange={setCartStorage}
+        removeCartData={removeCartData}
+      />
       <main className="explore-page">
         <div className="explore-hero">
           <div className="explore-container">
@@ -141,75 +185,87 @@ const Page = () => {
               </p>
             ) : foodItems.length > 0 ? (
               <ul className="explore-grid">
-                {visibleItems.map((item) => (
-                  <li key={item._id} className="explore-card">
-                    <div className="explore-media" aria-hidden="true">
-                      <LuUtensils />
-                      {item.img_path && (
-                        <img
-                          src={item.img_path}
-                          alt=""
-                          loading="lazy"
-                          onError={(event) => {
-                            event.currentTarget.hidden = true;
-                          }}
-                        />
-                      )}
-                    </div>
-                    <div className="explore-card-body">
-                      <div className="explore-card-heading">
-                        <h3>{item.name}</h3>
-                        <span className="explore-price">Rs. {item.price}</span>
-                      </div>
-                      {item.description && <p>{item.description}</p>}
-                      <div className="explore-card-footer">
-                        {cartIds.includes(item._id) ? (
-                          <button type="button" className="explore-remove">
-                            <LuTrash2 aria-hidden="true" />
-                            Remove from Cart
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => addToCart(item)}
-                            className="explore-add"
-                          >
-                            <LuPlus aria-hidden="true" />
-                            Add to Cart
-                          </button>
+                {visibleItems.map((item) => {
+                  const isInCart = cartIds.includes(item._id);
+
+                  return (
+                    <li key={item._id} className="explore-card">
+                      <div className="explore-media" aria-hidden="true">
+                        <LuUtensils />
+                        {item.img_path && (
+                          <img
+                            src={item.img_path}
+                            alt=""
+                            loading="lazy"
+                            onError={(event) => {
+                              event.currentTarget.hidden = true;
+                            }}
+                          />
                         )}
                       </div>
-                    </div>
-                  </li>
-                ))}
+                      <div className="explore-card-body">
+                        <div className="explore-card-heading">
+                          <h3>{item.name}</h3>
+                          <span className="explore-price">Rs. {item.price}</span>
+                        </div>
+                        {item.description && <p>{item.description}</p>}
+                        <div className="explore-card-footer">
+                          <button
+                            type="button"
+                            className={isInCart ? "explore-remove" : "explore-add"}
+                            onClick={(event) =>
+                              toggleCartItem(item, isInCart, event.currentTarget)
+                            }
+                          >
+                            {isInCart ? (
+                              <LuTrash2 aria-hidden="true" />
+                            ) : (
+                              <LuPlus aria-hidden="true" />
+                            )}
+                            {isInCart ? "Remove from Cart" : "Add to Cart"}
+                          </button>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             ) : (
               <p className="explore-status">No food items on the menu yet.</p>
             )}
-            {totalPages > 1 && (
-              <nav className="explore-pagination" aria-label="Menu pagination">
-                <button
-                  type="button"
-                  disabled={page === 1}
-                  onClick={() => setPage(page - 1)}
-                >
-                  Previous
-                </button>
-                <span role="status">
-                  Page {page} of {totalPages}
-                </span>
-                <button
-                  type="button"
-                  disabled={page === totalPages}
-                  onClick={() => setPage(page + 1)}
-                >
-                  Next
-                </button>
-              </nav>
-            )}
+            <ResultsPagination
+              page={page}
+              totalPages={totalPages}
+              firstResult={firstItem + 1}
+              lastResult={firstItem + visibleItems.length}
+              resultCount={foodItems.length}
+              resultLabel="food items"
+              label="Menu pagination"
+              showSinglePage
+              onPageChange={setPage}
+            />
           </section>
         </div>
       </main>
+      <div className="explore-cart-status" role="status" aria-atomic="true">
+        {confirmedFeedback && (
+          <div
+            key={`${confirmedFeedback.itemId}-${confirmedFeedback.added}`}
+            className="explore-cart-toast"
+            data-tone={confirmedFeedback.added ? "success" : "danger"}
+          >
+            <span className="explore-cart-toast-icon" aria-hidden="true">
+              {confirmedFeedback.added ? <LuCheck /> : <LuTrash2 />}
+            </span>
+            <div>
+              <strong>
+                {confirmedFeedback.added ? "Added to cart" : "Removed from cart"}
+              </strong>
+              <p>{confirmedFeedback.itemName}</p>
+            </div>
+          </div>
+        )}
+      </div>
       <Footer />
     </>
   );
