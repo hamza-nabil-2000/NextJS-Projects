@@ -33,6 +33,7 @@ const Page = () => {
   const visibleItems = foodItems.slice(firstItem, firstItem + itemsPerPage);
   const { address, city, contact, email } = restaurantDetails ?? {};
   const location = [address, city].filter(Boolean).join(", ");
+  const [cartData, setCartData] = useState();
 
   useEffect(() => {
     return loadRestaurantDetails();
@@ -56,9 +57,13 @@ const Page = () => {
     return () => controller.abort();
   };
 
+  const addToCart = (item) => {
+    setCartData({ ...item });
+  };
+
   return (
     <>
-      <CustomerHeader />
+      <CustomerHeader cartData={cartData} />
       <main className="explore-page">
         <div className="explore-hero">
           <div className="explore-container">
@@ -147,9 +152,13 @@ const Page = () => {
                       {item.description && <p>{item.description}</p>}
                       <div className="explore-card-footer">
                         <span className="explore-price">Rs. {item.price}</span>
-                        <button type="button" className="explore-add">
+                        <button
+                          type="button"
+                          onClick={() => addToCart(item)}
+                          className="explore-add"
+                        >
                           <LuPlus aria-hidden="true" />
-                          Add to cart
+                          Add to Cart
                         </button>
                       </div>
                     </div>
@@ -168,7 +177,9 @@ const Page = () => {
                 >
                   Previous
                 </button>
-                <span role="status">Page {page} of {totalPages}</span>
+                <span role="status">
+                  Page {page} of {totalPages}
+                </span>
                 <button
                   type="button"
                   disabled={page === totalPages}

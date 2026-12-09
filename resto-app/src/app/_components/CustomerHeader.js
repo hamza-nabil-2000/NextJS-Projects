@@ -1,6 +1,38 @@
-import Link from "next/link";
+"use client";
 
-const CustomerHeader = () => {
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+
+function readCart() {
+  try {
+    const cart = JSON.parse(window.localStorage.getItem("cart"));
+    return Array.isArray(cart) ? cart : [];
+  } catch {
+    return [];
+  }
+}
+
+const CustomerHeader = ({ cartData }) => {
+  const [cartNumber, setCartNumber] = useState(0);
+  const lastCartData = useRef(null);
+
+  useEffect(() => {
+    let cart = readCart();
+
+    if (cartData && cartData !== lastCartData.current) {
+      if (cart.length > 0 && cart[0]?.resto_id !== cartData.resto_id) {
+        cart = [cartData];
+      } else {
+        cart.push(cartData);
+      }
+
+      window.localStorage.setItem("cart", JSON.stringify(cart));
+    }
+
+    lastCartData.current = cartData;
+    setCartNumber(cart.length);
+  }, [cartData]);
+
   return (
     <header className="header-wrapper">
       <div className="logo">
@@ -23,7 +55,7 @@ const CustomerHeader = () => {
           <Link href="/">SignUp</Link>
         </li>
         <li>
-          <Link href="/">Cart(0)</Link>
+          <Link href="/">Cart({cartNumber ? cartNumber : 0})</Link>
         </li>
         <li>
           <Link href="/restaurant">Add Restaurant</Link>
