@@ -4,7 +4,14 @@ import CustomerHeader from "@/app/_components/CustomerHeader";
 import Footer from "@/app/_components/Footer";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { LuMail, LuMapPin, LuPhone, LuPlus, LuUtensils } from "react-icons/lu";
+import {
+  LuMail,
+  LuMapPin,
+  LuPhone,
+  LuPlus,
+  LuTrash2,
+  LuUtensils,
+} from "react-icons/lu";
 
 const itemsPerPage = 9;
 
@@ -34,6 +41,8 @@ const Page = () => {
   const { address, city, contact, email } = restaurantDetails ?? {};
   const location = [address, city].filter(Boolean).join(", ");
   const [cartData, setCartData] = useState();
+  const [cartStorage, setCartStorage] = useState([]);
+  const cartIds = cartStorage.map((item) => item?._id);
 
   useEffect(() => {
     return loadRestaurantDetails();
@@ -63,7 +72,7 @@ const Page = () => {
 
   return (
     <>
-      <CustomerHeader cartData={cartData} />
+      <CustomerHeader cartData={cartData} onCartChange={setCartStorage} />
       <main className="explore-page">
         <div className="explore-hero">
           <div className="explore-container">
@@ -148,18 +157,27 @@ const Page = () => {
                       )}
                     </div>
                     <div className="explore-card-body">
-                      <h3>{item.name}</h3>
+                      <div className="explore-card-heading">
+                        <h3>{item.name}</h3>
+                        <span className="explore-price">Rs. {item.price}</span>
+                      </div>
                       {item.description && <p>{item.description}</p>}
                       <div className="explore-card-footer">
-                        <span className="explore-price">Rs. {item.price}</span>
-                        <button
-                          type="button"
-                          onClick={() => addToCart(item)}
-                          className="explore-add"
-                        >
-                          <LuPlus aria-hidden="true" />
-                          Add to Cart
-                        </button>
+                        {cartIds.includes(item._id) ? (
+                          <button type="button" className="explore-remove">
+                            <LuTrash2 aria-hidden="true" />
+                            Remove from Cart
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => addToCart(item)}
+                            className="explore-add"
+                          >
+                            <LuPlus aria-hidden="true" />
+                            Add to Cart
+                          </button>
+                        )}
                       </div>
                     </div>
                   </li>

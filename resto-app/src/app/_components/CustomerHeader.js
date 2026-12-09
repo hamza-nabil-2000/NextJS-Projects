@@ -12,7 +12,7 @@ function readCart() {
   }
 }
 
-const CustomerHeader = ({ cartData }) => {
+const CustomerHeader = ({ cartData, onCartChange }) => {
   const [cartNumber, setCartNumber] = useState(0);
   const lastCartData = useRef(null);
 
@@ -31,7 +31,8 @@ const CustomerHeader = ({ cartData }) => {
 
     lastCartData.current = cartData;
     setCartNumber(cart.length);
-  }, [cartData]);
+    onCartChange?.(cart);
+  }, [cartData, onCartChange]);
 
   return (
     <header className="header-wrapper">

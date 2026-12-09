@@ -1196,11 +1196,14 @@ a.home-secondary {
   text-wrap: balance;
 }
 
-.explore-add {
+.explore-add,
+.explore-remove {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
-  border-radius: 999px;
+  min-height: 44px;
+  border-radius: 10px;
   font-size: 14px;
   font-weight: 600;
 }
@@ -1302,16 +1305,22 @@ a.home-secondary {
   min-width: 0;
   overflow: hidden;
   border: 1px solid #eddfd3;
-  border-radius: 19px;
+  border-radius: 16px;
   background: #fff;
-  box-shadow: 0 6px 20px rgb(65 38 23 / 6%);
+  box-shadow: 0 3px 12px rgb(65 38 23 / 5%);
 }
 
 .explore-media {
   position: relative;
   display: grid;
   place-items: center;
-  aspect-ratio: 16 / 10;
+  width: 100%;
+  max-width: 360px;
+  align-self: center;
+  margin-top: 12px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 12px;
   background: #fce9df;
   color: #a64a30;
   font-size: 30px;
@@ -1329,9 +1338,17 @@ a.home-secondary {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 10px;
-  padding: 18px;
+  gap: 8px;
+  padding: clamp(14px, 2vw, 20px);
   overflow-wrap: anywhere;
+}
+
+.explore-card-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
 }
 
 .explore-card-body h3,
@@ -1353,19 +1370,18 @@ a.home-secondary {
 .explore-card-footer {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   margin-top: auto;
-  padding-top: 8px;
+  padding-top: 14px;
+}
+
+.explore-card-footer button {
+  flex: 1 0 auto;
 }
 
 .explore-price {
-  padding: 5px 9px;
-  border-radius: 8px;
-  background: #fff1e7;
   color: #843a24;
-  font-size: 19px;
+  font-size: 16px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -1382,7 +1398,21 @@ a.home-secondary {
   background: #72301e;
 }
 
+.explore-remove {
+  padding: 9px 12px;
+  border: 1px solid #e5c4bf;
+  background: #fff;
+  color: #922e28;
+  cursor: pointer;
+}
+
+.explore-remove:hover {
+  border-color: #b86158;
+  background: #fae7e4;
+}
+
 .explore-add:focus-visible,
+.explore-remove:focus-visible,
 .explore-pagination button:focus-visible,
 .explore-details a:focus-visible {
   outline: 2px solid #a64a30;
