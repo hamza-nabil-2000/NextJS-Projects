@@ -402,6 +402,13 @@ table img {
   font-weight: 700;
 }
 
+.user-auth-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
 .restaurant-auth-title {
   margin: 28px 16px 0;
   color: #182638;
