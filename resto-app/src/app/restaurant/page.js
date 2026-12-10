@@ -1,14 +1,13 @@
-"use client";
-
-import { useState } from "react";
+import Link from "next/link";
+import { LuLogIn, LuUserRoundPlus } from "react-icons/lu";
 
 import RestaurantHeader from "../_components/RestaurantHeader";
 import RestaurantLogin from "../_components/RestaurantLogin";
 import RestaurantSignUp from "../_components/RestaurantSignUp";
 import Footer from "../_components/Footer";
 
-const Restaurant = () => {
-  const [login, setLogin] = useState(true);
+const Restaurant = async ({ searchParams }) => {
+  const login = (await searchParams).mode !== "signup";
   return (
     <div className="restaurant-page">
       <div className="container">
@@ -17,15 +16,20 @@ const Restaurant = () => {
           Restaurant Login &amp; Sign Up
         </h1>
         {login ? <RestaurantLogin /> : <RestaurantSignUp />}
-
-        <button
-          className="restaurant-auth-switch"
-          type="button"
-          onClick={() => setLogin((current) => !current)}
+        <Link
+          className="auth-form-switch"
+          href={login ? "/restaurant?mode=signup" : "/restaurant"}
         >
-          {login ? "Don’t have an account?" : "Already have an account?"}{" "}
-          <strong>{login ? "Sign Up" : "Log In"}</strong>
-        </button>
+          <span>{login ? "Don’t have an account?" : "Already have an account?"}</span>
+          <strong>
+            {login ? (
+              <LuUserRoundPlus aria-hidden="true" />
+            ) : (
+              <LuLogIn aria-hidden="true" />
+            )}
+            {login ? "Sign Up" : "Log In"}
+          </strong>
+        </Link>
       </div>
       <Footer />
     </div>

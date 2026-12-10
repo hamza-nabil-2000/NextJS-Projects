@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { FiHome, FiUser, FiLogOut, FiLogIn } from "react-icons/fi";
+import { FiHome, FiUser, FiLogOut } from "react-icons/fi";
+import { LuLogIn, LuUserRoundPlus } from "react-icons/lu";
 
 const RestaurantHeader = () => {
   const [details, setDetails] = useState(null);
@@ -43,7 +44,7 @@ const RestaurantHeader = () => {
               href="/"
               className={`nav-link ${pathName === "/" ? "active" : ""}`}
             >
-              <FiHome />
+              <FiHome aria-hidden="true" />
               Home
             </Link>
           </li>
@@ -57,23 +58,27 @@ const RestaurantHeader = () => {
                     pathName === "/restaurant/profile" ? "active" : ""
                   }`}
                 >
-                  <FiUser />
+                  <FiUser aria-hidden="true" />
                   Profile
                 </Link>
               </li>
 
               <li>
                 <button className="logout-btn" onClick={logout}>
-                  <FiLogOut />
+                  <FiLogOut aria-hidden="true" />
                   Logout
                 </button>
               </li>
             </>
           ) : (
-            <li>
-              <Link href="/restaurant" className="login-btn">
-                <FiLogIn />
-                Login / Sign Up
+            <li className="restaurant-auth-actions">
+              <Link href="/restaurant" className="login-btn button-primary">
+                <LuLogIn aria-hidden="true" />
+                Login
+              </Link>
+              <Link href="/restaurant?mode=signup" className="signup-btn auth-signup">
+                <LuUserRoundPlus aria-hidden="true" />
+                Sign Up
               </Link>
             </li>
           )}

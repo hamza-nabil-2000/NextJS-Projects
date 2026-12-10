@@ -5,6 +5,7 @@ import Footer from "./_components/Footer";
 import ResultsPagination from "./_components/ResultsPagination";
 import { useEffect, useRef, useState } from "react";
 import {
+  LuArrowUpRight,
   LuCheck,
   LuChevronDown,
   LuMail,
@@ -166,7 +167,10 @@ export default function Home() {
                             closeCityPicker();
                           }}
                         >
-                          <span>{city || "All cities"}</span>
+                          <span>
+                            <LuMapPin aria-hidden="true" />
+                            {city || "All cities"}
+                          </span>
                           {city === selectedLocation && (
                             <LuCheck aria-hidden="true" />
                           )}
@@ -266,7 +270,8 @@ export default function Home() {
                               )
                             }
                           >
-                            {item.name}
+                            <span>{item.name}</span>
+                            <LuArrowUpRight aria-hidden="true" />
                           </button>
                         </h3>
                         <p className="home-restaurant-address">

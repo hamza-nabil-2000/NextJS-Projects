@@ -1,5 +1,8 @@
+"use client";
+
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { LuUserRoundPlus } from "react-icons/lu";
 
 const RestaurantSignUp = () => {
   const [email, setEmail] = useState("");
@@ -203,7 +206,12 @@ const RestaurantSignUp = () => {
         </div>
 
         <div className="input-wrapper">
-          <button onClick={handleSignup} className="button">
+          <button
+            type="button"
+            onClick={handleSignup}
+            className="button form-action-button auth-signup"
+          >
+            <LuUserRoundPlus aria-hidden="true" />
             Sign Up
           </button>
         </div>

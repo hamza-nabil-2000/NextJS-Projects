@@ -278,6 +278,7 @@ export default function Page() {
               <h2>Your cart is empty</h2>
               <p>Find a restaurant and add something from its menu.</p>
               <Link href="/" className="cart-browse cart-empty-browse">
+                <LuUtensils aria-hidden="true" />
                 Browse restaurants
               </Link>
             </section>

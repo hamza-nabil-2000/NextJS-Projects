@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { use, useState, useEffect } from "react";
+import { LuArrowLeft, LuSave } from "react-icons/lu";
 
 const EditFoodItems = ({ params }) => {
   const { id } = use(params);
@@ -125,12 +126,22 @@ const EditFoodItems = ({ params }) => {
         )}
       </div>
       <div className="input-wrapper">
-        <button className="button" onClick={handleEditFoodItem}>
+        <button
+          type="button"
+          className="button form-action-button button-primary"
+          onClick={handleEditFoodItem}
+        >
+          <LuSave aria-hidden="true" />
           Update Food Item
         </button>
       </div>
       <div className="input-wrapper">
-        <button className="button" onClick={() => router.push("../dashboard")}>
+        <button
+          type="button"
+          className="button form-action-button button-secondary"
+          onClick={() => router.push("../dashboard")}
+        >
+          <LuArrowLeft aria-hidden="true" />
           Back to Food Item List
         </button>
       </div>

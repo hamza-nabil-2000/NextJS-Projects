@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { LuChevronLeft, LuChevronRight } from "react-icons/lu";
+import { LuChevronLeft, LuChevronRight, LuFileText } from "react-icons/lu";
 
 function getPageNumbers(page, totalPages) {
   if (totalPages <= 5) {
@@ -56,6 +56,7 @@ export default function ResultsPagination({
                 aria-current={number === page ? "page" : undefined}
                 onClick={() => onPageChange(number)}
               >
+                <LuFileText aria-hidden="true" />
                 {number}
               </button>
             </li>

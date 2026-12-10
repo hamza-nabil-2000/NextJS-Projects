@@ -1,8 +1,10 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import CustomerHeader from "../_components/CustomerHeader";
 import Footer from "../_components/Footer";
 import { useState } from "react";
+import { LuUserRoundPlus } from "react-icons/lu";
 
 const UserSignUp = () => {
   const [name, setName] = useState("");
@@ -12,6 +14,7 @@ const UserSignUp = () => {
   const [city, setCity] = useState("");
   const [address, setAddress] = useState("");
   const [mobile, setMobile] = useState("");
+  const router = useRouter();
 
   const handleSignUp = async () => {
     let response = await fetch("/api/user", {
@@ -27,7 +30,10 @@ const UserSignUp = () => {
     });
     response = await response.json();
     if (response.success) {
-      alert("User SignUp Done");
+      const { result } = response;
+      delete result.password;
+      localStorage.setItem("user", JSON.stringify(result));
+      router.push("/");
     } else {
       alert("Failed");
     }
@@ -129,7 +135,12 @@ const UserSignUp = () => {
       </div>
 
       <div className="input-wrapper">
-        <button onClick={handleSignUp} className="button">
+        <button
+          type="button"
+          onClick={handleSignUp}
+          className="button form-action-button auth-signup"
+        >
+          <LuUserRoundPlus aria-hidden="true" />
           Sign Up
         </button>
       </div>

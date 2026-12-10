@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { LuPlus } from "react-icons/lu";
 
 const AddFoodItems = (props) => {
   const [name, setName] = useState("");
@@ -113,7 +114,12 @@ const AddFoodItems = (props) => {
       </div>
 
       <div className="input-wrapper">
-        <button className="button" onClick={handleAddFoodItem}>
+        <button
+          type="button"
+          className="button form-action-button button-primary"
+          onClick={handleAddFoodItem}
+        >
+          <LuPlus aria-hidden="true" />
           Add Food Item
         </button>
       </div>
