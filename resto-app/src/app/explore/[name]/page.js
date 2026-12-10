@@ -9,6 +9,7 @@ import {
   LuCheck,
   LuMail,
   LuMapPin,
+  LuMinus,
   LuPhone,
   LuPlus,
   LuTrash2,
@@ -44,12 +45,14 @@ const Page = () => {
   const location = [address, city].filter(Boolean).join(", ");
   const [cartData, setCartData] = useState();
   const [cartStorage, setCartStorage] = useState([]);
-  const cartIds = cartStorage.map((item) => item?._id);
+  const quantityInCart = (itemId) =>
+    cartStorage.filter((item) => item?._id === itemId).length;
   const [removeCartData, setRemoveCartData] = useState();
   const [cartFeedback, setCartFeedback] = useState(null);
   const confirmedFeedback =
-    cartFeedback?.restaurantId === id &&
-    cartIds.includes(cartFeedback?.itemId) === cartFeedback?.added
+    cartFeedback &&
+    cartFeedback.restaurantId === id &&
+    quantityInCart(cartFeedback.itemId) === cartFeedback.quantity
       ? cartFeedback
       : null;
 
@@ -82,11 +85,12 @@ const Page = () => {
     return () => controller.abort();
   };
 
-  const toggleCartItem = (item, isInCart, button) => {
-    if (isInCart) {
-      setRemoveCartData(item._id);
+  const changeQuantity = (item, change, button, all = false) => {
+    const added = change > 0;
+    if (!added) {
+      setRemoveCartData({ id: item._id, all });
     } else {
-      setCartData({ ...item });
+      setCartData({ ...item, restaurantName: restaurantDetails?.name ?? name });
       setRemoveCartData(undefined);
     }
 
@@ -94,12 +98,13 @@ const Page = () => {
       restaurantId: id,
       itemId: item._id,
       itemName: item.name,
-      added: !isInCart,
+      added,
+      quantity: all ? 0 : quantityInCart(item._id) + change,
     });
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const ringColor = isInCart ? "rgb(180 35 24 / 32%)" : "rgb(21 128 61 / 32%)";
+    const ringColor = added ? "rgb(21 128 61 / 32%)" : "rgb(180 35 24 / 32%)";
     button.animate(
       [
         { scale: "0.97", boxShadow: `0 0 0 0 ${ringColor}` },
@@ -186,7 +191,7 @@ const Page = () => {
             ) : foodItems.length > 0 ? (
               <ul className="explore-grid">
                 {visibleItems.map((item) => {
-                  const isInCart = cartIds.includes(item._id);
+                  const quantity = quantityInCart(item._id);
 
                   return (
                     <li key={item._id} className="explore-card">
@@ -206,23 +211,55 @@ const Page = () => {
                       <div className="explore-card-body">
                         <div className="explore-card-heading">
                           <h3>{item.name}</h3>
-                          <span className="explore-price">Rs. {item.price}</span>
+                          <span className="explore-price">
+                            Rs. {item.price}
+                          </span>
                         </div>
                         {item.description && <p>{item.description}</p>}
                         <div className="explore-card-footer">
+                          {quantity > 1 && (
+                            <button
+                              type="button"
+                              className="explore-remove"
+                              aria-label={`Remove one portion of ${item.name}`}
+                              onClick={(event) =>
+                                changeQuantity(item, -1, event.currentTarget)
+                              }
+                            >
+                              <LuMinus aria-hidden="true" />
+                              Remove One
+                            </button>
+                          )}
+                          {quantity > 0 && (
+                            <button
+                              type="button"
+                              className="explore-remove"
+                              aria-label={`Remove all portions of ${item.name} from cart`}
+                              onClick={(event) =>
+                                changeQuantity(
+                                  item,
+                                  -1,
+                                  event.currentTarget,
+                                  true,
+                                )
+                              }
+                            >
+                              <LuTrash2 aria-hidden="true" />
+                              Remove from Cart
+                            </button>
+                          )}
                           <button
                             type="button"
-                            className={isInCart ? "explore-remove" : "explore-add"}
+                            className="explore-add"
+                            aria-label={`Add one portion of ${item.name}`}
                             onClick={(event) =>
-                              toggleCartItem(item, isInCart, event.currentTarget)
+                              changeQuantity(item, 1, event.currentTarget)
                             }
                           >
-                            {isInCart ? (
-                              <LuTrash2 aria-hidden="true" />
-                            ) : (
-                              <LuPlus aria-hidden="true" />
-                            )}
-                            {isInCart ? "Remove from Cart" : "Add to Cart"}
+                            <LuPlus aria-hidden="true" />
+                            {quantity > 0
+                              ? `Add another (${quantity} in cart)`
+                              : "Add to Cart"}
                           </button>
                         </div>
                       </div>
@@ -250,7 +287,7 @@ const Page = () => {
       <div className="explore-cart-status" role="status" aria-atomic="true">
         {confirmedFeedback && (
           <div
-            key={`${confirmedFeedback.itemId}-${confirmedFeedback.added}`}
+            key={`${confirmedFeedback.itemId}-${confirmedFeedback.quantity}`}
             className="explore-cart-toast"
             data-tone={confirmedFeedback.added ? "success" : "danger"}
           >
@@ -259,7 +296,9 @@ const Page = () => {
             </span>
             <div>
               <strong>
-                {confirmedFeedback.added ? "Added to cart" : "Removed from cart"}
+                {confirmedFeedback.added
+                  ? "Added to cart"
+                  : "Removed from cart"}
               </strong>
               <p>{confirmedFeedback.itemName}</p>
             </div>

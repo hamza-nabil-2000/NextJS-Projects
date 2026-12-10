@@ -38,7 +38,11 @@ const CustomerHeader = ({ cartData, removeCartData, onCartChange }) => {
     if (!removeCartData) return;
 
     const cart = readCart();
-    const remainingItems = cart.filter((item) => item?._id !== removeCartData);
+    const { id, all } = removeCartData;
+    const index = cart.findLastIndex((item) => item?._id === id);
+    const remainingItems = all
+      ? cart.filter((item) => item?._id !== id)
+      : cart.filter((_, position) => position !== index);
 
     if (remainingItems.length === 0) {
       window.localStorage.removeItem("cart");
@@ -72,7 +76,7 @@ const CustomerHeader = ({ cartData, removeCartData, onCartChange }) => {
           <Link href="/">SignUp</Link>
         </li>
         <li>
-          <Link href="/">Cart({cartNumber ? cartNumber : 0})</Link>
+          <Link href="/cart">Cart({cartNumber})</Link>
         </li>
         <li>
           <Link href="/restaurant">Add Restaurant</Link>
