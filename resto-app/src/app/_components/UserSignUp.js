@@ -13,9 +13,25 @@ const UserSignUp = () => {
   const [address, setAddress] = useState("");
   const [mobile, setMobile] = useState("");
 
-  const handleSignUp = () =>{
-    
-  }
+  const handleSignUp = async () => {
+    let response = await fetch("/api/user", {
+      method: "POST",
+      body: JSON.stringify({
+        name,
+        email,
+        password,
+        city,
+        address,
+        mobile,
+      }),
+    });
+    response = await response.json();
+    if (response.success) {
+      alert("User SignUp Done");
+    } else {
+      alert("Failed");
+    }
+  };
 
   return (
     <div>
