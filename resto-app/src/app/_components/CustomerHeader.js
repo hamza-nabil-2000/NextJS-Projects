@@ -78,7 +78,7 @@ const CustomerHeader = ({ cartData, removeCartData, onCartChange }) => {
     <header className="customer-header">
       <div className="customer-header-inner">
         <Link href="/" className="customer-header-brand" aria-label="Food Delivery home">
-          <Image src="/header.png" alt="" width={76} height={40} />
+          <Image src="/header.png" alt="" width={76} height={40} loading="eager" />
         </Link>
 
         <nav className="customer-header-nav" aria-label="Customer navigation">

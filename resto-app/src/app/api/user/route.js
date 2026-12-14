@@ -28,7 +28,9 @@ export async function POST(request) {
     return NextResponse.json({ success: false, message: "Passwords do not match." }, { status: 400 });
   }
 
-  if (!isPakistaniMobile(payload.mobile)) {
+  const { contact: submittedContact, mobile, ...account } = payload;
+  const contact = submittedContact ?? mobile;
+  if (!isPakistaniMobile(contact)) {
     return NextResponse.json(
       { success: false, message: PAKISTANI_MOBILE_ERROR },
       { status: 400 },
@@ -37,7 +39,7 @@ export async function POST(request) {
 
   let success = false;
   await mongoose.connect(connectionStr);
-  const user = new userSchema(payload);
+  const user = new userSchema({ ...account, contact });
   const result = await user.save();
   if (result) {
     success = true;

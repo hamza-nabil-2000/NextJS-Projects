@@ -15,21 +15,14 @@ import CustomerHeader from "../_components/CustomerHeader";
 import Footer from "../_components/Footer";
 import RequireCustomer from "../_components/RequireCustomer";
 
-import { DELIVERY_CHARGES, TAX } from "../lib/constants";
-
-const deliveryCharge = DELIVERY_CHARGES * 100;
-
-const priceFormatter = new Intl.NumberFormat("en-PK", {
-  style: "currency",
-  currency: "PKR",
-  currencyDisplay: "narrowSymbol",
-  maximumFractionDigits: 2,
-});
-
-const formatPrice = (paisa) =>
-  priceFormatter.format(paisa / 100).replace("Rs", "Rs.");
-
-const formatWholeRupees = (paisa) => formatPrice(Math.round(paisa / 100) * 100);
+import { TAX } from "../lib/constants";
+import {
+  deliveryCharge,
+  formatPrice,
+  formatWholeRupees,
+  getCartSummary,
+} from "../lib/cartSummary";
+import { useRouter } from "next/navigation";
 
 function Cart() {
   const [cart, setCart] = useState(null);
@@ -73,26 +66,7 @@ function Cart() {
     return () => controller.abort();
   }, [restaurantId, savedRestaurantName]);
 
-  const items = new Map();
-  let itemCount = 0;
-  let subtotal = 0;
-
-  for (const item of cart ?? []) {
-    if (!item?._id) continue;
-
-    const previous = items.get(item._id);
-    const unitPrice = Math.round((Number(item.price) || 0) * 100);
-    items.set(item._id, {
-      ...item,
-      quantity: (previous?.quantity ?? 0) + 1,
-      unitPrice,
-      lineTotal: (previous?.lineTotal ?? 0) + unitPrice,
-    });
-    itemCount += 1;
-    subtotal += unitPrice;
-  }
-
-  const salesTax = Math.round((subtotal * TAX) / 100);
+  const { items, itemCount, subtotal, salesTax } = getCartSummary(cart);
 
   const addPortion = (id) => {
     const item = cart.findLast((entry) => entry?._id === id);
@@ -100,6 +74,12 @@ function Cart() {
       setRemoveCartData(undefined);
       setCartData({ ...item });
     }
+  };
+
+  const router = useRouter();
+
+  const orderNow = () => {
+    router.push("/order");
   };
 
   return (
@@ -203,9 +183,7 @@ function Cart() {
                       <tr>
                         <th scope="col">Item</th>
                         <th scope="col">Quantity</th>
-                        <th scope="col">
-                          One Item Price
-                        </th>
+                        <th scope="col">One Item Price</th>
                         <th scope="col">Price</th>
                       </tr>
                     </thead>
@@ -218,9 +196,7 @@ function Cart() {
                               {item.quantity}
                             </span>
                           </td>
-                          <td>
-                            {formatPrice(item.unitPrice)}
-                          </td>
+                          <td>{formatPrice(item.unitPrice)}</td>
                           <td>{formatPrice(item.lineTotal)}</td>
                         </tr>
                       ))}
@@ -230,7 +206,7 @@ function Cart() {
                         <th scope="row" colSpan={3}>
                           Total Items
                         </th>
-                        <td>{itemCount}</td>
+                        <td>{itemCount} Items</td>
                       </tr>
                       <tr>
                         <th scope="row" colSpan={3}>
@@ -264,7 +240,11 @@ function Cart() {
                   </table>
                 </div>
               </aside>
-              <button className="cart-order-button" type="button">
+              <button
+                onClick={orderNow}
+                className="cart-order-button"
+                type="button"
+              >
                 <TbShoppingBagCheck aria-hidden="true" size={19} />
                 Order Now
               </button>
