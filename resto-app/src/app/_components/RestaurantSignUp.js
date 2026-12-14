@@ -3,21 +3,27 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LuUserRoundPlus } from "react-icons/lu";
+import {
+  isPakistaniMobile,
+  PAKISTANI_MOBILE_ERROR,
+  PAKISTANI_MOBILE_PATTERN,
+} from "../lib/pakistaniMobile";
 
 const RestaurantSignUp = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [c_password, setC_password] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [name, setName] = useState("");
   const [city, setCity] = useState("");
   const [address, setAddress] = useState("");
   const [contact, setContact] = useState("");
   const router = useRouter();
+  const mobileIsValid = isPakistaniMobile(contact);
   const [error, setError] = useState(false);
   const [passwordError, setPasswordError] = useState(false);
 
   const handleSignup = async () => {
-    if (password != c_password) {
+    if (password !== confirmPassword) {
       setPasswordError(true);
       return false;
     } else {
@@ -26,11 +32,11 @@ const RestaurantSignUp = () => {
     if (
       !email ||
       !password ||
-      !c_password ||
+      !confirmPassword ||
       !name ||
       !city ||
       !address ||
-      !contact
+      !mobileIsValid
     ) {
       setError(true);
       return false;
@@ -38,32 +44,27 @@ const RestaurantSignUp = () => {
       setError(false);
     }
 
-    console.log(email, password, c_password, name, city, address, contact);
-    let response = await fetch("/api/restaurant", {
+    const response = await fetch("/api/restaurant", {
       method: "POST",
       body: JSON.stringify({
         email,
         password,
+        confirmPassword,
         name,
         city,
         address,
         contact,
       }),
     });
-    response = await response.json();
-    console.log(response);
-    if (response.success) {
-      console.log(response);
-      const { result } = response;
-      delete result.password;
-      localStorage.setItem("restaurantUser", JSON.stringify(result));
-      router.push("/restaurant/dashboard");
+    const { success } = await response.json();
+    if (response.ok && success) {
+      router.replace("/restaurant");
     }
   };
 
   return (
     <>
-      <h2 className="restaurant-auth-heading">Sign Up</h2>
+      <h1 className="restaurant-auth-title">Restaurant Sign Up</h1>
 
       <div>
         <div className="input-wrapper">
@@ -89,12 +90,6 @@ const RestaurantSignUp = () => {
             onChange={(event) => setPassword(event.target.value)}
           />
 
-          {passwordError && (
-            <span className="input-error">
-              Password & Confirm Password Doesn't Match!
-            </span>
-          )}
-
           {error && !password && (
             <span className="input-error">Please Enter Valid Password!</span>
           )}
@@ -105,17 +100,16 @@ const RestaurantSignUp = () => {
             type="password"
             placeholder="Confirm Password"
             className="input-field"
-            value={c_password}
-            onChange={(event) => setC_password(event.target.value)}
+            value={confirmPassword}
+            onChange={(event) => setConfirmPassword(event.target.value)}
+            aria-invalid={passwordError && password !== confirmPassword}
           />
 
-          {passwordError && (
-            <span className="input-error">
-              Password & Confirm Password Doesn't Match
-            </span>
+          {passwordError && password !== confirmPassword && (
+            <span className="input-error" role="alert">Passwords do not match.</span>
           )}
 
-          {error && !c_password && (
+          {error && !confirmPassword && (
             <span className="input-error">
               Please Enter Valid Confirm Password!
             </span>
@@ -195,13 +189,12 @@ const RestaurantSignUp = () => {
                   .replace(/^((?!\+92)\+?(?: ?\d){11}).*$/, "$1"),
               )
             }
-            pattern="(?:[+]92 3[0-9]{2} [0-9]{7}|03[0-9]{2} [0-9]{7}|[+](?!92)[1-9](?: ?[0-9]){6,10})"
+            pattern={PAKISTANI_MOBILE_PATTERN}
+            aria-invalid={(error || Boolean(contact)) && !mobileIsValid}
           />
 
-          {error && !contact && (
-            <span className="input-error">
-              Please Enter Valid Contact Number!
-            </span>
+          {error && !mobileIsValid && (
+            <span className="input-error" role="alert">{PAKISTANI_MOBILE_ERROR}</span>
           )}
         </div>
 

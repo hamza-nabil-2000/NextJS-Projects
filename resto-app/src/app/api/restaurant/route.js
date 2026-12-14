@@ -1,5 +1,6 @@
 import { connectionStr } from "@/app/lib/db";
 import { restaurantSchema } from "@/app/lib/restaurantsModel";
+import { isPakistaniMobile, PAKISTANI_MOBILE_ERROR } from "@/app/lib/pakistaniMobile";
 import mongoose from "mongoose";
 import { NextResponse } from "next/server";
 
@@ -13,7 +14,22 @@ export async function GET() {
 }
 
 export async function POST(request) {
-  let payload = await request.json();
+  const { confirmPassword, ...payload } = (await request.json()) ?? {};
+  if (!payload.login && (
+    typeof payload.password !== "string" ||
+    !payload.password ||
+    payload.password !== confirmPassword
+  )) {
+    return NextResponse.json({ success: false, message: "Passwords do not match." }, { status: 400 });
+  }
+
+  if (!payload.login && !isPakistaniMobile(payload.contact)) {
+    return NextResponse.json(
+      { success: false, message: PAKISTANI_MOBILE_ERROR },
+      { status: 400 },
+    );
+  }
+
   let result;
   let success = false;
   await mongoose.connect(connectionStr);

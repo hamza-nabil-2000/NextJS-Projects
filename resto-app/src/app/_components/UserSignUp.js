@@ -1,8 +1,6 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import CustomerHeader from "../_components/CustomerHeader";
-import Footer from "../_components/Footer";
 import { useState } from "react";
 import { LuUserRoundPlus } from "react-icons/lu";
 
@@ -15,27 +13,56 @@ const UserSignUp = () => {
   const [address, setAddress] = useState("");
   const [mobile, setMobile] = useState("");
   const router = useRouter();
+  const [error, setError] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [passwordError, setPasswordError] = useState(false);
 
   const handleSignUp = async () => {
-    let response = await fetch("/api/user", {
-      method: "POST",
-      body: JSON.stringify({
-        name,
-        email,
-        password,
-        city,
-        address,
-        mobile,
-      }),
-    });
-    response = await response.json();
-    if (response.success) {
-      const { result } = response;
+    setSubmitError("");
+    if (password !== confirmPassword) {
+      setPasswordError(true);
+      return;
+    }
+    setPasswordError(false);
+
+    if (
+      !name ||
+      !email ||
+      !password ||
+      !confirmPassword ||
+      !city ||
+      !address ||
+      !mobile
+    ) {
+      setError(true);
+      return;
+    }
+    setError(false);
+
+    try {
+      const response = await fetch("/api/user", {
+        method: "POST",
+        body: JSON.stringify({
+          name,
+          email,
+          password,
+          confirmPassword,
+          city,
+          address,
+          mobile,
+        }),
+      });
+      const { result, success } = await response.json();
+      if (!response.ok || !success || !result) {
+        setSubmitError("Unable to sign up. Please try again.");
+        return;
+      }
+
       delete result.password;
       localStorage.setItem("user", JSON.stringify(result));
       router.push("/");
-    } else {
-      alert("Failed");
+    } catch {
+      setSubmitError("Unable to sign up. Please try again.");
     }
   };
 
@@ -49,6 +76,9 @@ const UserSignUp = () => {
           onChange={(event) => setName(event.target.value)}
           placeholder="Enter Name"
         />
+        {error && !name && (
+          <span className="input-error">Please Enter Valid Name!</span>
+        )}
       </div>
 
       <div className="input-wrapper">
@@ -59,6 +89,9 @@ const UserSignUp = () => {
           onChange={(event) => setEmail(event.target.value)}
           placeholder="Enter Email"
         />
+        {error && !email && (
+          <span className="input-error">Please Enter Valid Email!</span>
+        )}
       </div>
 
       <div className="input-wrapper">
@@ -69,6 +102,9 @@ const UserSignUp = () => {
           onChange={(event) => setPassword(event.target.value)}
           placeholder="Enter Password"
         />
+        {error && !password && (
+          <span className="input-error">Please Enter Valid Password!</span>
+        )}
       </div>
 
       <div className="input-wrapper">
@@ -78,7 +114,21 @@ const UserSignUp = () => {
           value={confirmPassword}
           onChange={(event) => setConfirmPassword(event.target.value)}
           placeholder="Enter Confirm Password"
+          aria-invalid={
+            (passwordError && password !== confirmPassword) ||
+            (error && !confirmPassword)
+          }
         />
+        {passwordError && password !== confirmPassword && (
+          <span className="input-error" role="alert">
+            Passwords do not match.
+          </span>
+        )}
+        {error && !confirmPassword && (
+          <span className="input-error">
+            Please Enter Valid Confirm Password!
+          </span>
+        )}
       </div>
 
       <div className="input-wrapper">
@@ -89,6 +139,9 @@ const UserSignUp = () => {
           onChange={(event) => setCity(event.target.value)}
           placeholder="Enter City"
         />
+        {error && !city && (
+          <span className="input-error">Please Enter Valid City Name!</span>
+        )}
       </div>
 
       <div className="input-wrapper">
@@ -108,6 +161,9 @@ const UserSignUp = () => {
           rows={1}
           wrap="soft"
         />
+        {error && !address && (
+          <span className="input-error">Please Enter Valid Address!</span>
+        )}
       </div>
 
       <div className="input-wrapper">
@@ -132,8 +188,18 @@ const UserSignUp = () => {
           }
           pattern="(?:[+]92 3[0-9]{2} [0-9]{7}|03[0-9]{2} [0-9]{7}|[+](?!92)[1-9](?: ?[0-9]){6,10})"
         />
+        {error && !mobile && (
+          <span className="input-error">
+            Please Enter Valid Contact Number!
+          </span>
+        )}
       </div>
 
+      {submitError && (
+        <p className="input-error" role="alert">
+          {submitError}
+        </p>
+      )}
       <div className="input-wrapper">
         <button
           type="button"

@@ -6,12 +6,11 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   LuHouse,
-  LuLogIn,
+  LuKeyRound,
   LuLogOut,
   LuShoppingBag,
   LuStore,
   LuUserRound,
-  LuUserRoundPlus,
 } from "react-icons/lu";
 
 function readCart() {
@@ -132,23 +131,14 @@ const CustomerHeader = ({ cartData, removeCartData, onCartChange }) => {
                 </Link>
               </>
             ) : (
-              <>
-                <Link
-                  href="/user-auth/login"
-                  className="customer-header-login button-primary"
-                >
-                  <LuLogIn aria-hidden="true" />
-                  Login
-                </Link>
-                <Link
-                  href="/user-auth"
-                  className="customer-header-signup auth-signup"
-                  aria-current={pathname === "/user-auth" ? "page" : undefined}
-                >
-                  <LuUserRoundPlus aria-hidden="true" />
-                  Sign Up
-                </Link>
-              </>
+              <Link
+                href="/user-auth"
+                className="customer-header-login button-primary"
+                aria-current={pathname === "/user-auth" ? "page" : undefined}
+              >
+                <LuKeyRound aria-hidden="true" />
+                Login / Sign Up
+              </Link>
             )}
           </div>
         </nav>

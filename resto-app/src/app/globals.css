@@ -4,6 +4,7 @@
 
 :root {
   --form-control-width: 210px;
+  --header-height: 80px;
   --primary-color: #e53935;
   --primary-hover: #c62828;
 }
@@ -67,7 +68,8 @@ textarea.input-field {
   display: flex;
   align-items: center;
   gap: clamp(16px, 2.5vw, 32px);
-  min-height: 72px;
+  box-sizing: border-box;
+  min-height: calc(var(--header-height) - 4px);
   padding-inline: clamp(16px, 2vw, 32px);
 }
 
@@ -75,9 +77,14 @@ textarea.input-field {
   flex: none;
 }
 
-.customer-header-brand img {
+.customer-header-brand img,
+.header-wrapper .logo img {
   display: block;
+  width: 100px;
+  height: 60px;
   object-fit: contain;
+  /* Center the artwork within the asset’s uneven vertical padding. */
+  transform: translateY(-5px);
 }
 
 .customer-header-nav,
@@ -96,7 +103,6 @@ textarea.input-field {
 
 .customer-header-link,
 .customer-header-login,
-.customer-header-signup,
 .customer-header-logout,
 .customer-header-cart,
 .customer-header-profile {
@@ -234,7 +240,6 @@ textarea.input-field {
 
   .customer-header-link,
   .customer-header-login,
-  .customer-header-signup,
   .customer-header-logout,
   .customer-header-cart,
   .customer-header-profile {
@@ -252,8 +257,8 @@ textarea.input-field {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 80px;
-  padding: 10px 40px;
+  min-height: var(--header-height);
+  padding: 9px 40px;
   box-sizing: border-box;
   background: #fff;
   border-bottom: 1px solid #eee;
@@ -269,13 +274,6 @@ textarea.input-field {
   justify-content: center;
   margin: 0;
   padding: 0;
-}
-
-.header-wrapper .logo img {
-  display: block;
-  width: 100px;
-  height: 60px;
-  object-fit: contain;
 }
 
 /* Navigation */
@@ -304,14 +302,9 @@ textarea.input-field {
   margin-inline-start: auto;
 }
 
-.restaurant-navbar .restaurant-auth-actions {
-  gap: 8px;
-}
-
 /* Common Navigation Styles */
 
 .restaurant-navbar .nav-link,
-:where(.restaurant-navbar) .signup-btn,
 .restaurant-navbar .logout-btn,
 .restaurant-navbar .login-btn {
   display: flex;
@@ -359,13 +352,14 @@ textarea.input-field {
 
 @media (max-width: 600px) {
   .header-wrapper {
-    min-height: 70px;
     padding: 8px 12px;
   }
 
+  .customer-header-brand img,
   .header-wrapper .logo img {
-    width: 65px;
-    height: 45px;
+    width: 76px;
+    height: 40px;
+    transform: translateY(-4px);
   }
 
   .restaurant-navbar {
@@ -378,7 +372,6 @@ textarea.input-field {
   }
 
   .restaurant-navbar .nav-link,
-  .restaurant-navbar .signup-btn,
   .restaurant-navbar .logout-btn,
   .restaurant-navbar .login-btn {
     height: 36px;
@@ -391,14 +384,6 @@ textarea.input-field {
     width: 14px;
     height: 14px;
   }
-}
-
-.header-wrapper .logo img {
-  display: block;
-  width: 100px;
-  height: 60px;
-  object-fit: contain;
-  transform: translateY(-6px);
 }
 
 .price-input {
@@ -683,6 +668,85 @@ table img {
   width: 17px;
   height: 17px;
   flex: none;
+}
+
+.login-field-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--form-control-width) minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+}
+
+.login-field-row .input-field {
+  grid-column: 2;
+  width: 100%;
+  min-width: 0;
+}
+
+.login-field-row .input-error {
+  position: static;
+  grid-column: 3;
+  padding: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .login-field-row:has(.input-error) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .login-field-row:has(.input-error) .input-field {
+    grid-column: 1;
+  }
+
+  .login-field-row .input-error {
+    grid-column: 2;
+  }
+}
+
+.restaurant-login-dialog {
+  box-sizing: border-box;
+  width: min(380px, calc(100% - 32px));
+  padding: 28px;
+  border: 1px solid #eed4c8;
+  border-radius: 16px;
+  background: #fffaf7;
+  color: #2f211b;
+  text-align: center;
+  box-shadow: 0 20px 64px rgb(47 33 27 / 24%);
+}
+
+.restaurant-login-dialog::backdrop {
+  background: rgb(47 33 27 / 52%);
+}
+
+.restaurant-login-dialog-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: #fbe5dc;
+  color: #ad3524;
+  font-size: 24px;
+}
+
+.restaurant-login-dialog h3 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.restaurant-login-dialog p {
+  margin: 8px 0 20px;
+  color: #664f45;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.restaurant-login-dialog button {
+  padding-inline: 24px;
 }
 
 .auth-form-switch {

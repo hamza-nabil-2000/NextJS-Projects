@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { FiHome, FiUser, FiLogOut } from "react-icons/fi";
-import { LuLogIn, LuUserRoundPlus } from "react-icons/lu";
+import { LuKeyRound } from "react-icons/lu";
 
 const RestaurantHeader = () => {
   const [details, setDetails] = useState(null);
@@ -32,8 +32,11 @@ const RestaurantHeader = () => {
   return (
     <header className="header-wrapper">
       <div className="logo">
-        <Link href="/">
-          <img src="/header.png" alt="Food Delivery Logo" />
+        <Link
+          href={details ? "/restaurant/dashboard" : "/restaurant"}
+          aria-label="Restaurant home"
+        >
+          <img src="/header.png" alt="" />
         </Link>
       </div>
 
@@ -71,14 +74,10 @@ const RestaurantHeader = () => {
               </li>
             </>
           ) : (
-            <li className="restaurant-auth-actions">
+            <li>
               <Link href="/restaurant" className="login-btn button-primary">
-                <LuLogIn aria-hidden="true" />
-                Login
-              </Link>
-              <Link href="/restaurant?mode=signup" className="signup-btn auth-signup">
-                <LuUserRoundPlus aria-hidden="true" />
-                Sign Up
+                <LuKeyRound aria-hidden="true" />
+                Login / Sign Up
               </Link>
             </li>
           )}
