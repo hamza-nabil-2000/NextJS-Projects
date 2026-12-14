@@ -2,20 +2,20 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { setCustomerSession, useCustomerSession } from "./useCustomerSession";
+import { HiOutlineArrowRightOnRectangle } from "react-icons/hi2";
 import {
-  LuHouse,
   LuKeyRound,
-  LuLogOut,
   LuShoppingBag,
   LuStore,
   LuUserRound,
 } from "react-icons/lu";
 
-function readCart() {
+function readCart(cartKey) {
   try {
-    const cart = JSON.parse(window.localStorage.getItem("cart"));
+    const cart = JSON.parse(window.localStorage.getItem(cartKey));
     return Array.isArray(cart) ? cart : [];
   } catch {
     return [];
@@ -25,20 +25,14 @@ function readCart() {
 const CustomerHeader = ({ cartData, removeCartData, onCartChange }) => {
   const [cartNumber, setCartNumber] = useState(0);
   const lastCartData = useRef(null);
-  const [user, setUser] = useState(null);
-  const router = useRouter();
+  const user = useCustomerSession();
+  const cartKey = user ? `cart:${user._id}` : null;
   const pathname = usePathname();
 
   useEffect(() => {
-    try {
-      setUser(JSON.parse(window.localStorage.getItem("user")));
-    } catch {
-      setUser(null);
-    }
-  }, []);
+    if (!cartKey) return;
 
-  useEffect(() => {
-    let cart = readCart();
+    let cart = readCart(cartKey);
 
     if (cartData && cartData !== lastCartData.current) {
       if (cart.length > 0 && cart[0]?.resto_id !== cartData.resto_id) {
@@ -47,18 +41,18 @@ const CustomerHeader = ({ cartData, removeCartData, onCartChange }) => {
         cart.push(cartData);
       }
 
-      window.localStorage.setItem("cart", JSON.stringify(cart));
+      window.localStorage.setItem(cartKey, JSON.stringify(cart));
     }
 
     lastCartData.current = cartData;
     setCartNumber(cart.length);
     onCartChange?.(cart);
-  }, [cartData, onCartChange]);
+  }, [cartKey, cartData, onCartChange]);
 
   useEffect(() => {
-    if (!removeCartData) return;
+    if (!cartKey || !removeCartData) return;
 
-    const cart = readCart();
+    const cart = readCart(cartKey);
     const { id, all } = removeCartData;
     const index = cart.findLastIndex((item) => item?._id === id);
     const remainingItems = all
@@ -66,19 +60,18 @@ const CustomerHeader = ({ cartData, removeCartData, onCartChange }) => {
       : cart.filter((_, position) => position !== index);
 
     if (remainingItems.length === 0) {
-      window.localStorage.removeItem("cart");
+      window.localStorage.removeItem(cartKey);
     } else if (remainingItems.length !== cart.length) {
-      window.localStorage.setItem("cart", JSON.stringify(remainingItems));
+      window.localStorage.setItem(cartKey, JSON.stringify(remainingItems));
     }
 
     setCartNumber(remainingItems.length);
     onCartChange?.(remainingItems);
-  }, [removeCartData, onCartChange]);
+  }, [cartKey, removeCartData, onCartChange]);
 
   const logout = () => {
-    window.localStorage.removeItem("user");
-    setUser(null);
-    router.push("/user-auth");
+    setCustomerSession(null);
+    window.location.replace("/user-auth");
   };
 
   return (
@@ -90,16 +83,6 @@ const CustomerHeader = ({ cartData, removeCartData, onCartChange }) => {
 
         <nav className="customer-header-nav" aria-label="Customer navigation">
           <div className="customer-header-links">
-            {user && (
-              <Link
-                href="/"
-                className="customer-header-link"
-                aria-current={pathname === "/" ? "page" : undefined}
-              >
-                <LuHouse aria-hidden="true" />
-                Home
-              </Link>
-            )}
             <Link href="/restaurant" className="customer-header-link">
               <LuStore aria-hidden="true" />
               Add Restaurant
@@ -118,7 +101,7 @@ const CustomerHeader = ({ cartData, removeCartData, onCartChange }) => {
                   onClick={logout}
                   className="customer-header-logout"
                 >
-                  <LuLogOut aria-hidden="true" />
+                  <HiOutlineArrowRightOnRectangle aria-hidden="true" />
                   Logout
                 </button>
                 <Link

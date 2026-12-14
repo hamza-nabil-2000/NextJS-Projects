@@ -3,6 +3,7 @@
 import CustomerHeader from "./_components/CustomerHeader";
 import Footer from "./_components/Footer";
 import ResultsPagination from "./_components/ResultsPagination";
+import RequireCustomer from "./_components/RequireCustomer";
 import { useEffect, useRef, useState } from "react";
 import {
   LuArrowUpRight,
@@ -19,7 +20,7 @@ import { useRouter } from "next/navigation";
 
 const restaurantsPerPage = 8;
 
-export default function Home() {
+function Home() {
   const [locations, setLocations] = useState([]);
   const [restaurants, setRestaurants] = useState([]);
   const [page, setPage] = useState(1);
@@ -316,5 +317,13 @@ export default function Home() {
       </main>
       <Footer />
     </div>
+  );
+}
+
+export default function Page() {
+  return (
+    <RequireCustomer>
+      <Home />
+    </RequireCustomer>
   );
 }

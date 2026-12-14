@@ -4,11 +4,21 @@ import CustomerHeader from "../_components/CustomerHeader";
 import Footer from "../_components/Footer";
 import UserLogin from "../_components/UserLogin";
 import UserSignUp from "../_components/UserSignUp";
-import { useState } from "react";
+import { useCustomerSession } from "../_components/useCustomerSession";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { LuKeyRound, LuUserRoundPlus } from "react-icons/lu";
 
 export default function UserAuth() {
   const [login, setLogin] = useState(true);
+  const customer = useCustomerSession();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (customer) router.replace("/");
+  }, [customer, router]);
+
+  if (customer !== null) return null;
 
   return (
     <div className="user-auth-page">
@@ -17,7 +27,7 @@ export default function UserAuth() {
         <h1 className="restaurant-auth-title">
           {login ? "User Login" : "User Sign Up"}
         </h1>
-        {login ? <UserLogin /> : <UserSignUp />}
+        {login ? <UserLogin /> : <UserSignUp onSuccess={() => setLogin(true)} />}
         <button
           type="button"
           className="auth-form-switch"

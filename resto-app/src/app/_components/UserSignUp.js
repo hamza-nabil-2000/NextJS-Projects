@@ -1,10 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LuUserRoundPlus } from "react-icons/lu";
 
-const UserSignUp = () => {
+const UserSignUp = ({ onSuccess }) => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -12,7 +11,6 @@ const UserSignUp = () => {
   const [city, setCity] = useState("");
   const [address, setAddress] = useState("");
   const [mobile, setMobile] = useState("");
-  const router = useRouter();
   const [error, setError] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [passwordError, setPasswordError] = useState(false);
@@ -58,9 +56,7 @@ const UserSignUp = () => {
         return;
       }
 
-      delete result.password;
-      localStorage.setItem("user", JSON.stringify(result));
-      router.push("/");
+      onSuccess();
     } catch {
       setSubmitError("Unable to sign up. Please try again.");
     }

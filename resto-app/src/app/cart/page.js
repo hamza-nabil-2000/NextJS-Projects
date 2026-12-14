@@ -13,6 +13,7 @@ import {
 import { TbShoppingBagCheck } from "react-icons/tb";
 import CustomerHeader from "../_components/CustomerHeader";
 import Footer from "../_components/Footer";
+import RequireCustomer from "../_components/RequireCustomer";
 
 import { DELIVERY_CHARGES, TAX } from "../lib/constants";
 
@@ -30,7 +31,7 @@ const formatPrice = (paisa) =>
 
 const formatWholeRupees = (paisa) => formatPrice(Math.round(paisa / 100) * 100);
 
-export default function Page() {
+function Cart() {
   const [cart, setCart] = useState(null);
   const [cartData, setCartData] = useState();
   const [removeCartData, setRemoveCartData] = useState();
@@ -287,5 +288,13 @@ export default function Page() {
       </div>
       <Footer />
     </div>
+  );
+}
+
+export default function Page() {
+  return (
+    <RequireCustomer>
+      <Cart />
+    </RequireCustomer>
   );
 }

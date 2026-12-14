@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
-import { LuKeyRound, LuShieldAlert } from "react-icons/lu";
+import { LuKeyRound } from "react-icons/lu";
+import LoginErrorDialog from "./LoginErrorDialog";
 
 export default function RestaurantLogin() {
   const router = useRouter();
@@ -121,26 +122,10 @@ export default function RestaurantLogin() {
           </button>
         </div>
       </form>
-      <dialog
-        ref={loginErrorDialog}
-        className="restaurant-login-dialog"
-        aria-labelledby="restaurant-login-dialog-title"
-        aria-describedby="restaurant-login-dialog-description"
+      <LoginErrorDialog
+        dialogRef={loginErrorDialog}
         onClose={() => emailInput.current?.focus()}
-      >
-        <div className="restaurant-login-dialog-icon" aria-hidden="true">
-          <LuShieldAlert />
-        </div>
-        <h3 id="restaurant-login-dialog-title">Login Unsuccessful</h3>
-        <p id="restaurant-login-dialog-description">
-          Email or password is incorrect. Check your details and try again.
-        </p>
-        <form method="dialog">
-          <button type="submit" className="form-action-button button-primary">
-            Try again
-          </button>
-        </form>
-      </dialog>
+      />
     </>
   );
 }

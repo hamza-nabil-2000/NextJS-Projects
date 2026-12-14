@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { FiHome, FiUser, FiLogOut } from "react-icons/fi";
+import { FiHome, FiUser } from "react-icons/fi";
+import { HiOutlineArrowRightOnRectangle } from "react-icons/hi2";
 import { LuKeyRound } from "react-icons/lu";
 
 const RestaurantHeader = () => {
@@ -42,15 +43,14 @@ const RestaurantHeader = () => {
 
       <nav className="restaurant-navbar">
         <ul>
-          <li>
-            <Link
-              href="/"
-              className={`nav-link ${pathName === "/" ? "active" : ""}`}
-            >
-              <FiHome aria-hidden="true" />
-              Home
-            </Link>
-          </li>
+          {pathName === "/restaurant" && (
+            <li>
+              <Link href="/" className="nav-link">
+                <FiHome aria-hidden="true" />
+                Home
+              </Link>
+            </li>
+          )}
 
           {details && details.name ? (
             <>
@@ -68,7 +68,7 @@ const RestaurantHeader = () => {
 
               <li>
                 <button className="logout-btn" onClick={logout}>
-                  <FiLogOut aria-hidden="true" />
+                  <HiOutlineArrowRightOnRectangle aria-hidden="true" />
                   Logout
                 </button>
               </li>

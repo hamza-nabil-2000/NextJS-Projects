@@ -3,9 +3,12 @@
 import CustomerHeader from "@/app/_components/CustomerHeader";
 import Footer from "@/app/_components/Footer";
 import ResultsPagination from "@/app/_components/ResultsPagination";
+import RequireCustomer from "@/app/_components/RequireCustomer";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
+  LuArrowLeft,
   LuCheck,
   LuMail,
   LuMapPin,
@@ -30,7 +33,7 @@ async function fetchMenu(id, signal) {
   }
 }
 
-const Page = () => {
+function RestaurantDetails() {
   const { name, id } = useParams();
   const [menu, setMenu] = useState(null);
   const [page, setPage] = useState(1);
@@ -268,7 +271,16 @@ const Page = () => {
                 })}
               </ul>
             ) : (
-              <p className="explore-status">No food items on the menu yet.</p>
+              <div className="explore-empty">
+                <span className="explore-empty-icon" aria-hidden="true">
+                  <LuUtensils />
+                </span>
+                <h2>No Menu Items Yet</h2>
+                <Link href="/" className="explore-empty-link button-secondary">
+                  <LuArrowLeft aria-hidden="true" />
+                  Browse Restaurants
+                </Link>
+              </div>
             )}
             <ResultsPagination
               page={page}
@@ -308,6 +320,12 @@ const Page = () => {
       <Footer />
     </>
   );
-};
+}
 
-export default Page;
+export default function Page() {
+  return (
+    <RequireCustomer>
+      <RestaurantDetails />
+    </RequireCustomer>
+  );
+}
