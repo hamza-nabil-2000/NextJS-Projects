@@ -16,6 +16,10 @@ export default function UserAuth(props) {
   const router = useRouter();
 
   useEffect(() => {
+    document.title = `${login ? "Customer Login" : "Customer Sign Up"} | RestoBite`;
+  }, [login]);
+
+  useEffect(() => {
     if (customer) router.replace(destination);
   }, [customer, destination, router]);
 

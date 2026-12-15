@@ -1,7 +1,10 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "Resto App",
+  title: {
+    default: "RestoBite | Food Delivery",
+    template: "%s | RestoBite",
+  },
   description: "Designed and Developed by Hamza Nabil",
 };
 

@@ -32,6 +32,13 @@ const CustomerHeader = ({ cartData, removeCartData, onCartChange }) => {
   useEffect(() => {
     if (!cartKey) return;
 
+    const refreshCart = (event) => {
+      if (event.type === "storage" && event.key && event.key !== cartKey) return;
+      const current = readCart(cartKey);
+      setCartNumber(current.length);
+      onCartChange?.(current);
+    };
+
     let cart = readCart(cartKey);
 
     if (cartData && cartData !== lastCartData.current) {
@@ -47,10 +54,25 @@ const CustomerHeader = ({ cartData, removeCartData, onCartChange }) => {
     lastCartData.current = cartData;
     setCartNumber(cart.length);
     onCartChange?.(cart);
+
+    window.addEventListener("storage", refreshCart);
+    window.addEventListener("pageshow", refreshCart);
+    return () => {
+      window.removeEventListener("storage", refreshCart);
+      window.removeEventListener("pageshow", refreshCart);
+    };
   }, [cartKey, cartData, onCartChange]);
 
   useEffect(() => {
     if (!cartKey || !removeCartData) return;
+
+    if (removeCartData.clearFor) {
+      if (cartKey !== `cart:${removeCartData.clearFor}`) return;
+      window.localStorage.removeItem(cartKey);
+      setCartNumber(0);
+      onCartChange?.([]);
+      return;
+    }
 
     const cart = readCart(cartKey);
     const { id, all } = removeCartData;
@@ -77,8 +99,18 @@ const CustomerHeader = ({ cartData, removeCartData, onCartChange }) => {
   return (
     <header className="customer-header">
       <div className="customer-header-inner">
-        <Link href="/" className="customer-header-brand" aria-label="Food Delivery home">
-          <Image src="/header.png" alt="" width={76} height={40} loading="eager" />
+        <Link
+          href="/"
+          className="customer-header-brand"
+          aria-label="Food Delivery home"
+        >
+          <Image
+            src="/header.png"
+            alt=""
+            width={76}
+            height={40}
+            loading="eager"
+          />
         </Link>
 
         <nav className="customer-header-nav" aria-label="Customer navigation">
@@ -110,7 +142,8 @@ const CustomerHeader = ({ cartData, removeCartData, onCartChange }) => {
                   aria-current={pathname === "/cart" ? "page" : undefined}
                 >
                   <LuShoppingBag aria-hidden="true" />
-                  Cart <span className="customer-header-count">{cartNumber}</span>
+                  Cart{" "}
+                  <span className="customer-header-count">{cartNumber}</span>
                 </Link>
               </>
             ) : (

@@ -1,7 +1,8 @@
 "use client";
 
+import { LuArrowRight, LuPizza, LuLeaf, LuSparkles } from "react-icons/lu";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { TbShoppingBagCheck } from "react-icons/tb";
 import CustomerHeader from "../_components/CustomerHeader";
 import Footer from "../_components/Footer";
@@ -15,6 +16,7 @@ import {
   formatWholeRupees,
   getCartSummary,
 } from "../lib/cartSummary";
+import { useRouter } from "next/navigation";
 
 const Order = () => {
   const [cart, setCart] = useState(null);
@@ -31,50 +33,97 @@ const Order = () => {
       customer?.contact || customer?.mobile || customer?.phone,
     ],
   ];
+  const [removeCartData, setRemoveCartData] = useState(null);
+  const [pending, setPending] = useState(false);
+  const router = useRouter();
+
+  const confirmed = removeCartData && removeCartData.clearFor === customer?._id;
+
+  useEffect(() => {
+    if (confirmed && cart?.length === 0) router.push("/myprofile");
+  }, [confirmed, cart, router]);
 
   const orderNow = async () => {
-    if (!customer) return;
-    const user_id = customer._id;
-    let cart = JSON.parse(localStorage.getItem("cart"));
-    let foodItemIds = cart.map((item) => item._id).toString();
-    let resto_id = cart[0].resto_id;
-    let deliveryBoy_id = "9d92aa0d3a3645c084f925da";
-
-    let collection = {
-      user_id,
-      resto_id,
-      foodItemIds,
-      deliveryBoy_id,
+    if (!customer || !cart?.length || pending || removeCartData) return;
+    const collection = {
+      user_id: customer._id,
+      resto_id: cart[0].resto_id,
+      foodItemIds: cart.map((item) => item._id).join(","),
+      deliveryBoy_id: "9d92aa0d3a3645c084f925da",
       status: "confirm",
       amount: Math.round(totalPaisa / 100),
     };
 
-    let response = await fetch("/api/order", {
-      method: "POST",
-      body: JSON.stringify(collection),
-    });
-    response = await response.json();
-
-    if (response.success) {
-      alert("Order Confirmed");
-    } else {
-      alert("Order Failed!");
+    setPending(true);
+    try {
+      const response = await fetch("/api/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(collection),
+      });
+      if (!response.ok || !(await response.json()).success) {
+        alert("Order failed. Your cart is unchanged.");
+        return;
+      }
+      setRemoveCartData({ clearFor: customer._id });
+    } catch {
+      alert("Could not confirm your order. Your cart is unchanged.");
+    } finally {
+      setPending(false);
     }
-
-    console.log(collection);
   };
 
   return (
     <div className="cart-page">
-      <CustomerHeader onCartChange={setCart} />
+      <CustomerHeader removeCartData={removeCartData} onCartChange={setCart} />
       <main className="cart-main cart-layout">
         {cart === null ? (
           <p role="status">Loading your cart…</p>
-        ) : itemCount === 0 ? (
-          <section className="cart-empty">
-            <h2>Your cart is empty</h2>
-            <Link href="/" className="cart-browse cart-empty-browse">
-              Browse restaurants
+        ) : confirmed || itemCount === 0 ? (
+          <section className="cart-empty order-state">
+            <div className="order-art" aria-hidden="true">
+              <LuPizza />
+              <LuLeaf />
+              <LuSparkles />
+              <svg width="160" height="144" viewBox="0 0 160 144" fill="none">
+                <circle cx="80" cy="72" r="70" fill="#ffead9" />
+                <ellipse cx="81" cy="126" rx="59" ry="6" fill="#edc2aa" />
+                <g
+                  stroke="#772e20"
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M61 52V39a20 20 0 0 1 40 0v13" />
+                  <path d="M48 46h66l12 73-14 6H37z" fill="#de6340" />
+                  <path d="M44 46h63l5 79H33z" fill="#ffb770" />
+                  <path d="M54 57v-2m42 2v-2" strokeWidth="6" />
+                  {confirmed ? (
+                    <path d="m57 88 12 12 23-28" strokeWidth="6" />
+                  ) : (
+                    <>
+                      <path d="M56 81v4m34-4v4" strokeWidth="5" />
+                      <path d="M65 98q8-10 16 0" />
+                      <path
+                        d="M48 91h7m36 0h7"
+                        stroke="#ee7148"
+                        strokeWidth="5"
+                      />
+                    </>
+                  )}
+                </g>
+              </svg>
+            </div>
+            <h1 role="status">
+              {confirmed ? "Order Confirmed" : "Your Cart is Empty"}
+            </h1>
+            <p>
+              {confirmed
+                ? "Thanks for your order! You can pay when it arrives."
+                : "Explore nearby restaurants and add a dish you love."}
+            </p>
+            <Link href="/" className="cart-browse">
+              Browse restaurants <LuArrowRight aria-hidden="true" size={18} />
             </Link>
           </section>
         ) : (
@@ -174,10 +223,11 @@ const Order = () => {
             <button
               className="cart-order-button order-page-cta"
               type="button"
+              disabled={pending}
               onClick={orderNow}
             >
               <TbShoppingBagCheck aria-hidden="true" size={19} />
-              Place Your Order Now
+              {pending ? "Placing order…" : "Place Your Order Now"}
             </button>
           </>
         )}

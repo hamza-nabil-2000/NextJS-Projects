@@ -6,6 +6,14 @@ import RestaurantLogin from "../_components/RestaurantLogin";
 import RestaurantSignUp from "../_components/RestaurantSignUp";
 import Footer from "../_components/Footer";
 
+export async function generateMetadata({ searchParams }) {
+  const { mode } = await searchParams;
+
+  return {
+    title: mode === "signup" ? "Restaurant Sign Up" : "Restaurant Login",
+  };
+}
+
 const Restaurant = async ({ searchParams }) => {
   const login = (await searchParams).mode !== "signup";
   return (
