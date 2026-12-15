@@ -6,17 +6,18 @@ import UserLogin from "../_components/UserLogin";
 import UserSignUp from "../_components/UserSignUp";
 import { useCustomerSession } from "../_components/useCustomerSession";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { LuKeyRound, LuUserRoundPlus } from "react-icons/lu";
 
-export default function UserAuth() {
+export default function UserAuth(props) {
+  const destination = use(props.searchParams).order ? "/order" : "/";
   const [login, setLogin] = useState(true);
   const customer = useCustomerSession();
   const router = useRouter();
 
   useEffect(() => {
-    if (customer) router.replace("/");
-  }, [customer, router]);
+    if (customer) router.replace(destination);
+  }, [customer, destination, router]);
 
   if (customer !== null) return null;
 
@@ -27,13 +28,19 @@ export default function UserAuth() {
         <h1 className="restaurant-auth-title">
           {login ? "User Login" : "User Sign Up"}
         </h1>
-        {login ? <UserLogin /> : <UserSignUp onSuccess={() => setLogin(true)} />}
+        {login ? (
+          <UserLogin />
+        ) : (
+          <UserSignUp onSuccess={() => setLogin(true)} />
+        )}
         <button
           type="button"
           className="auth-form-switch"
           onClick={() => setLogin(!login)}
         >
-          <span>{login ? "Don’t have an account?" : "Already have an account?"}</span>
+          <span>
+            {login ? "Don’t have an account?" : "Already have an account?"}
+          </span>
           <strong>
             {login ? (
               <LuUserRoundPlus aria-hidden="true" />

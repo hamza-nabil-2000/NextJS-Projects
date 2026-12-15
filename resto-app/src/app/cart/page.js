@@ -79,7 +79,11 @@ function Cart() {
   const router = useRouter();
 
   const orderNow = () => {
-    router.push("/order");
+    if (JSON.parse(localStorage.getItem("user"))) {
+      router.push("/order");
+    } else {
+      router.push("/user-auth?order=true");
+    }
   };
 
   return (
