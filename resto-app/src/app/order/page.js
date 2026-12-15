@@ -19,6 +19,7 @@ import {
 const Order = () => {
   const [cart, setCart] = useState(null);
   const { items, itemCount, subtotal, salesTax } = getCartSummary(cart);
+  const totalPaisa = subtotal + salesTax + deliveryCharge;
   const customer = useCustomerSession();
   const customerDetails = [
     ["Name", customer?.name],
@@ -30,6 +31,38 @@ const Order = () => {
       customer?.contact || customer?.mobile || customer?.phone,
     ],
   ];
+
+  const orderNow = async () => {
+    if (!customer) return;
+    const user_id = customer._id;
+    let cart = JSON.parse(localStorage.getItem("cart"));
+    let foodItemIds = cart.map((item) => item._id).toString();
+    let resto_id = cart[0].resto_id;
+    let deliveryBoy_id = "9d92aa0d3a3645c084f925da";
+
+    let collection = {
+      user_id,
+      resto_id,
+      foodItemIds,
+      deliveryBoy_id,
+      status: "confirm",
+      amount: Math.round(totalPaisa / 100),
+    };
+
+    let response = await fetch("/api/order", {
+      method: "POST",
+      body: JSON.stringify(collection),
+    });
+    response = await response.json();
+
+    if (response.success) {
+      alert("Order Confirmed");
+    } else {
+      alert("Order Failed!");
+    }
+
+    console.log(collection);
+  };
 
   return (
     <div className="cart-page">
@@ -112,11 +145,7 @@ const Order = () => {
                       <th scope="row" colSpan={3}>
                         Total
                       </th>
-                      <td>
-                        {formatWholeRupees(
-                          subtotal + salesTax + deliveryCharge,
-                        )}
-                      </td>
+                      <td>{formatWholeRupees(totalPaisa)}</td>
                     </tr>
                   </tfoot>
                 </table>
@@ -145,6 +174,7 @@ const Order = () => {
             <button
               className="cart-order-button order-page-cta"
               type="button"
+              onClick={orderNow}
             >
               <TbShoppingBagCheck aria-hidden="true" size={19} />
               Place Your Order Now
